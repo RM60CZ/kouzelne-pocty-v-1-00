@@ -172,7 +172,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .pad:not(.dec) .kpair{grid-template-columns:1fr}.pad:not(.dec) .key[data-k=","]{display:none}
 /* kurzor ve výsledku: klepnutím mezi číslice se dá opravit jen část */
 .ans{cursor:text}.car{display:inline-block;width:0;height:.95em;border-left:3px solid currentColor;margin:0 -1.5px;vertical-align:-.1em;animation:carblink 1s steps(1) infinite}@keyframes carblink{50%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.car{animation:none}}
+
 .key.nevim{grid-column:2/4;font-size:clamp(15px,2.8vh,22px);background:var(--coral);color:#fff;border-color:transparent}
 /* VZDÁVÁM HRU vlevo pod C, NEVÍM široké pod 0 a ⌫; stejně velké, text na dva řádky, aby se vešel */
 .key.vzdat{grid-column:1;font-size:clamp(11px,1.9vh,15px);line-height:1.05;background:#c62f3a;color:#fff;border-color:transparent;padding:0 2px}
@@ -233,7 +233,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .box td{padding:4px 10px;text-align:right}.box td:first-child{text-align:left}
 .box .btn{background:var(--blue);margin:6px 4px 0;padding:8px 18px}
 .note{font-size:13px;color:var(--muted);text-align:center;margin-top:18px}
-@media(prefers-reduced-motion:reduce){.yes,.shake,.pop,.say{animation:none}.snow{display:none}.hp i{transition:none}}
+
 @media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.play .panel:last-child{order:-1}.bar{width:46%}.bar b{font-size:13px}.arena{height:clamp(190px,52vw,300px)}.intro{top:18%;gap:8px;width:min(52%,320px)}.yes{min-height:40px}}
 @media(max-width:420px){.seg button{padding:8px 9px;font-size:14px}.key{min-height:52px}}
 </style>
@@ -427,7 +427,8 @@ function save(){try{ST.set('kn-state',JSON.stringify({m:S.m}))}catch(e){}}
 function say(id){const A=$('arena'),[x,y]=pt($(id),id==='hero'?.95:.1,.18),b=document.createElement('div');b.className='say';b.textContent=pick(['Bŕŕŕ!','Bŕŕŕŕ!','Bŕŕŕ, zima!','Bŕŕŕŕŕ!']);b.style.left=Math.max(70,Math.min(A.clientWidth-70,x))+'px';b.style.top=Math.max(48,y)+'px';A.appendChild(b);setTimeout(()=>b.remove(),1300)}
 function pop(txt,side,good){const p=document.createElement('div');p.className='pop'+(good?' g':'');p.textContent=txt;p.style[side]='16%';$('arena').appendChild(p);setTimeout(()=>p.remove(),950)}
 function shake(id){const el=$(id);el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// házení koulí je ve hře vidět vždy, i když má zařízení v systému omezené animace (jinak by hráč viděl jen výsledek)
+const RM=false;
 function pt(el,fx,fy){const a=$('arena').getBoundingClientRect(),r=el.getBoundingClientRect();return[r.left-a.left+r.width*fx,r.top-a.top+r.height*fy]}
 function splash(x,y){
   const A=$('arena');
