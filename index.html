@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Kouzelné počty</title>
 <meta name="claude:search" content="Dětská matematická hra: šašek koulovačkou poráží šest bručounů. Každý bručoun má své počty: Mlhoš sčítání, Kapalín odčítání, Bublinec obojí, Trnatka násobení, Půlík dělení (i se zbytkem, na 0–4 desetinná místa bez zaokrouhlení) a Šutrák mix sčítání, odčítání a násobení. Hráč volí bručouna, zápis vedle sebe nebo pod sebou a počet číslic obou čísel. Sada má 15 příkladů, hvězdička za každý příklad spočítaný napoprvé, tlačítko NEVÍM se počítá jako chyba. U každého nastavení se drží 5 nejlepších výsledků a čas tréninku za posledních 10 dní; tlačítko Trénink ukáže shrnutí pro rodiče: kolik a co trénoval, jakou náročnost zkoušel, co mu jde a co ne. Zasněžená louka, poklona poraženého bručouna, ohňostroj po dohrané sadě.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1099,6 +1102,12 @@ function gateInit(){loadDev();try{localStorage.removeItem('kn-stars3')}catch(e){
   whoUpd();gOff();applyTheme();start();needWho()}
 flowers();gateInit();
 }
+</script>
+<script>
+/* Celá obrazovka: při hraní není vidět adresa prohlížeče. Prohlížeč to dovolí až po kliknutí nebo klávese, proto se zapíná při každém dotyku, když zrovna není zapnutá. */
+(function(){var d=document,e=d.documentElement;
+function cela(){if(d.fullscreenElement||d.webkitFullscreenElement)return;var r=e.requestFullscreen||e.webkitRequestFullscreen;if(!r)return;try{var p=r.call(e,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){})}catch(_){}}
+d.addEventListener('pointerdown',cela,true);d.addEventListener('keydown',function(ev){if(ev.key!=='Escape')cela()},true);})();
 </script>
 </body>
 </html>
