@@ -27,7 +27,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .top h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0}
 .endb{margin-left:auto}.top .listb{margin-left:0;border-color:var(--blue);color:var(--blue)}.top .listb:hover{background:var(--blue);color:#fff}
 .top .vysb{margin-left:0;border-color:var(--sun);color:light-dark(#9a6b00,var(--sun))}.top .vysb:hover{background:var(--sun);color:#1d2330}
-.box.dbox{max-width:min(640px,100%)}.box .dwrap{overflow-x:auto}.box .dres{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.box .dres th{font-size:12px;color:var(--muted);padding:4px 8px;border-bottom:2px solid var(--line);text-align:right}.box .dres td{padding:4px 8px;border-bottom:1px solid var(--line);font-weight:800;text-align:right}.box .dres th:nth-child(2),.box .dres td:nth-child(2){text-align:left}.box .dres td,.box .dres th{white-space:nowrap}
+.box.dbox{max-width:min(640px,100%)}.box .hkolo{margin:18px 0 2px;font:800 18px "Baloo 2",sans-serif;text-align:left}.box .hkolo .dm{display:block;font-size:13px}.box .hkolo b{color:var(--green)}.box .dres tr.vz td{color:var(--muted);font-weight:700}.box .dres.dn th,.box .dres.dn td,.box .dres.dn th:nth-child(2),.box .dres.dn td:nth-child(2){text-align:center}.box .dres.dn tr.vz td{white-space:normal}.box .dres tr.me td{background:color-mix(in srgb,var(--green) 30%,transparent)}.box .dwrap{overflow-x:auto}.box .dres{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.box .dres th{font-size:12px;color:var(--muted);padding:4px 8px;border-bottom:2px solid var(--line);text-align:right}.box .dres td{padding:4px 8px;border-bottom:1px solid var(--line);font-weight:800;text-align:right}.box .dres th:nth-child(2),.box .dres td:nth-child(2){text-align:left}.box .dres td,.box .dres th{white-space:nowrap}
 .lres td{vertical-align:middle}.lres .lex{text-align:left;font-size:18px}.box .lcol{display:inline-grid;justify-items:end;line-height:1.1;font-size:17px}.box .lcol .lres{border-top:2px solid currentColor;min-width:100%;text-align:right}
 .box .lst.ok{color:var(--green)}.box .lst.fix{color:#e5484d}.box .lfix .lex{color:#e5484d}.box .lst.nev{color:var(--coral)}.box .lst.vz{color:var(--muted)}
 .mhead{position:sticky;top:-24px;z-index:1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:-24px -24px 8px;padding:20px 24px 10px;background:var(--card)}.mhead h2{margin:0}.box .mhead .btn{margin:0;flex:none}.box .dm{color:var(--muted);font-weight:700;font-size:14px}.box .dwait{font-weight:700}
@@ -242,6 +242,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
     <button class="endb listb helpb" id="helpb">Jak hrát?</button>
     <button class="endb listb" id="soubojb" hidden title="Přepne na Souboj a hned vytvoří kód hry">Souboj</button>
     <div class="seg themes" id="theme" role="group" aria-label="Vzhled"><button data-t="light" aria-label="Světlý režim" title="Světlý režim">☀️</button><button data-t="dark" aria-label="Tmavý režim" title="Tmavý režim">🌙</button></div>
+    <button class="endb listb trb" id="dnesb">Výpočty dnes</button>
     <button class="endb vysb" id="vysb">VÝSLEDKY</button>
     <button class="endb" id="endb">NOVÁ HRA</button>
     <div class="whob"><span class="who" id="who"></span><button class="endb outb" id="outb">Odhlásit</button><button class="endb outb inb" id="inb">Přihlásit</button></div>
@@ -322,7 +323,7 @@ let ZK=false; // zkoušení dětí (zkratka): hra běží normálně, ale nic se
 
 // ===== ÚLOŽIŠTĚ: data každého dítěte zvlášť (klíč kn-<id>-...), nic se neposílá ven =====
 let CUR=null,GUEST=false; // přihlášené dítě; GUEST: děti jsou založené, ale hraje nepřihlášený (data zvlášť pod kn-nep-...)
-const KID=['kn-lay','kn-d1','kn-d2','kn-dm','kn-theme','kn-log','kn-train','kn-sets','kn-vzd','kn-stars','kn-stars10','kn-stars5','kn-stars3','kn-pc','kn-start','kn-state','kn-last'];
+const KID=['kn-lay','kn-d1','kn-d2','kn-dm','kn-theme','kn-log','kn-train','kn-sets','kn-vzd','kn-stars','kn-stars10','kn-stars5','kn-stars3','kn-pc','kn-start','kn-state','kn-last','kn-dnes'];
 // klíče v prohlížeči mají předponu kn- (ne kp-): nová verze běží na stejné adrese rm60cz.github.io jako hra pro děti a nesmí sdílet její data
 const MEM={},skey=k=>{const p=CUR||(GUEST?'nep':null);return p&&KID.includes(k)?'kn-'+p+'-'+k.slice(3):k};
 const ST={get(k){k=skey(k);try{const v=localStorage.getItem(k);if(v!=null)return v}catch(e){}return k in MEM?MEM[k]:null},
@@ -398,7 +399,7 @@ function render(){
   if(S.d2>S.d1)S.d2=S.d1;
   $('d1').value=S.d1;[...$('d2').options].forEach(o=>o.disabled=+o.value>S.d1);$('d2').value=S.d2;
   $('pc').value=S.pc;
-  $('vysb').disabled=!!S.started;
+  $('vysb').disabled=$('dnesb').disabled=!!S.started;
   const LY=layNow(),dv=isDiv();$('dmw').hidden=!dv;$('dm').value=S.dm|0;
   $('lay').value=LY;$('lay').disabled=dv;$('lay').title=dv?'U dělení se píše jen vedle sebe.':'';document.body.classList.toggle('vlay',LY==='v');
   const fit=(()=>{const w=$('task').clientWidth||300,q=S.q,k=.6,l1=(fmt(q.a)+' '+q.op+' '+fmt(q.b)+' =').length,l2=fmt(q.res).length;
@@ -511,7 +512,10 @@ const recQ=st=>{const R=S.rec,q=S.q;if(!R||!q||S.qDone)return;S.qDone=true;(R.L=
 // VÝSLEDKY: poslední hra příklad po příkladu (dohraná, vzdaná i ukončená); v Zkoušení se nic neukládá
 // end: '' dohráno, 'v' šašek se vzdal, 'u' sada ukončena
 function saveLast(end){const R=S.rec;if(ZK||!R||!R.L)return;if(end==='u')recQ('vz');if(!R.L.length)return;
-  try{ST.set('kn-last',JSON.stringify({t:Date.now(),m:S.m,lay:layKey(),d1:S.d1,d2:S.d2,dm:S.dm|0,pc:S.pc,tt:S.ft,q:R.q,ok1:R.ok1,fix:R.fix,nev:R.nev,end,L:R.L}))}catch(e){}}
+  const G={t:Date.now(),m:S.m,lay:layKey(),d1:S.d1,d2:S.d2,dm:S.dm|0,pc:S.pc,tt:S.ft,q:R.q,ok1:R.ok1,fix:R.fix,nev:R.nev,end};
+  try{ST.set('kn-last',JSON.stringify({...G,L:R.L}))}catch(e){}
+  try{ST.set('kn-dnes',JSON.stringify(getDnes().concat([G])))}catch(e){}}
+const getDnes=()=>{try{const a=JSON.parse(ST.get('kn-dnes')||'[]'),d=dayKey(new Date());return Array.isArray(a)?a.filter(e=>e&&MONS[e.m]&&dayKey(new Date(e.t))===d):[]}catch(e){return[]}};
 // ohňostroj: malý po dohrané sadě, velký při zařazení mezi 5 nejlepších
 function fireworks(big){
   if(RM)return;
@@ -632,11 +636,19 @@ function lastShow(){let G=null;try{G=JSON.parse(ST.get('kn-last')||'null')}catch
   if(!G||!Array.isArray(G.L)||!G.L.length||!MONS[G.m]){modal('<h2>Moje výsledky</h2><p>Zatím tu nic není. Až dohraješ hru, uvidíš ji tady příklad po příkladu.</p><button class="btn" id="dX">Zavřít</button>');$('dX').onclick=()=>$('modal').classList.remove('on');return}
   const M=MONS[G.m],v=G.lay==='v'&&!M.o.includes('/'),L=G.L.filter(x=>x&&LST[x.st]),rest=G.end?Math.max(0,G.pc-L.length):0,d=new Date(G.t);
   const ex=x=>v?`<span class="lcol"><span>${fmt(x.a)}</span><span>${sym[x.op]} ${fmt(x.b)}</span><span class="lres">${fmt(x.res)}</span></span>`:`${fmt(x.a)} ${sym[x.op]} ${fmt(x.b)} = <b>${fmt(x.res)}</b>`;
-  const desc=comboTxt(G.m,G.lay,G.d1,G.d2)+(M.o.includes('/')?(G.dm?`, ${G.dm} desetinn${G.dm===1?'é místo':'á místa'}`:', beze zbytku'):'');
+  const desc=gameDesc(G);
   modal(`<h2>Moje výsledky</h2><button class="btn" id="dX">Zavřít</button><p class="dm">Poslední hra · ${d.getDate()}. ${d.getMonth()+1}. ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} · ${G.pc} příkladů</p><p class="dm">${esc(desc)}</p>
 <div class="dwrap"><table class="dres lres"><tr><th>#</th><th>Příklad</th><th>Výsledek</th><th>Čas</th></tr>${L.map((x,i)=>`<tr class="${x.st==='fix'?'lfix':''}"><td>${i+1}.</td><td class="lex">${ex(x)}</td><td class="lst ${LST[x.st][1]}">${LST[x.st][0]}</td><td>${x.t==null?'–':secs(x.t)}</td></tr>`).join('')}${rest>0?`<tr><td></td><td class="lex">zbylé příklady: ${rest}</td><td class="lst vz">Nedohráno</td><td>–</td></tr>`:''}</table></div>
 <p class="dwait">${G.end==='v'?'Šašek se vzdal.':G.end==='u'?'Sada byla ukončena.':`Celkový čas <b>${mmss(G.tt)}</b> · na příklad <b>${secs(G.tt/(G.q||G.pc))}</b>`} · OK ${G.ok1} · opraveno ${G.fix} · NEVÍM ${G.nev}</p>`);
   $('box').classList.add('dbox');mhead('dX');$('dX').onclick=()=>$('modal').classList.remove('on')}
+const gameDesc=G=>comboTxt(G.m,G.lay,G.d1,G.d2)+(MONS[G.m].o.includes('/')?(G.dm?`, ${G.dm} desetinn${G.dm===1?'é místo':'á místa'}`:', beze zbytku'):'');
+const hry=n=>n+' '+(n===1?'hra':n>=2&&n<=4?'hry':'her');
+// Výpočty dnes: všechny dnešní hry, poslední nahoře; u každé souhrn jako v Moje souboje (napoprvé, opraveno, NEVÍM, čas)
+function dnesShow(){const A=getDnes(),H=A.slice().reverse(),ok=A.filter(e=>!e.end).length;
+  const row=G=>`<div class="dwrap"><table class="dres dn"><tr><th>Napoprvé</th><th>Opraveno</th><th>NEVÍM</th><th>Celkový čas</th><th>Na příklad</th></tr><tr class="${G.end?'vz':'me'}">${G.end?`<td colspan="5">${G.end==='v'?'šašek se vzdal':'ukončeno'} (${G.q} z ${G.pc} příkladů) · OK ${G.ok1} · opraveno ${G.fix} · NEVÍM ${G.nev}</td>`:`<td>${G.ok1}</td><td>${G.fix}</td><td>${G.nev}</td><td>${mmss(G.tt)}</td><td>${secs(G.tt/(G.q||G.pc))}</td>`}</tr></table></div>`;
+  modal(`<h2>Výpočty dnes</h2><button class="btn" id="dX">Zavřít</button><p class="dm">Tvoje dnešní hry, poslední nahoře. Zítra začne seznam znovu.</p>${H.length?`<p class="dwait">Dnes celkem ${hry(A.length)}, z toho ${ok} dohran${ok===1?'á':ok>=2&&ok<=4?'é':'ých'}.</p>`+H.map((G,i)=>{const d=new Date(G.t);return`<div class="hkolo">${A.length-i}. hra · ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} · ${G.pc} příkladů · <b>${G.end==='v'?'šašek se vzdal':G.end==='u'?'ukončeno':'dohráno'}</b><span class="dm">${esc(gameDesc(G))}</span></div>${row(G)}`}).join(''):'<p class="dwait">Dnes zatím žádná hra.</p>'}`);
+  $('box').classList.add('dbox');mhead('dX');$('dX').onclick=()=>$('modal').classList.remove('on')}
+$('dnesb').onclick=()=>{if(busy||S.started||$('modal').classList.contains('on'))return;dnesShow()};
 $('vysb').onclick=()=>{if(busy||S.started||$('modal').classList.contains('on'))return;lastShow()};
 // ===== TRÉNINK: shrnutí posledních 10 dní pro rodiče a učitele =====
 // každá dohraná sada se ukládá zvlášť, drží se jen dnešek a 10 předchozích dní
@@ -771,6 +783,7 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
 <li>Za každý příklad spočítaný napoprvé dostaneš <b>hvězdičku</b>: při 15 příkladech zlatou ${hz(15)}, při 10 stříbrnou ${hz(10)} a při 5 jen obrys ${hz(5)}. Výsledky se pro každý počet vedou zvlášť.</li>
 <li><b>Životy šaška:</b> při 5 příkladech má 3, při 10 má 6 a při 15 má 8. Když o všechny přijde, vzdá se.</li>
 <li>Když uprostřed sady přepneš na jiného bručouna nebo hru zavřeš, sada skončí a do výsledků se nezapíše. Stejně tak když šašek přijde o všechny životy a vzdá se. Chyby se ale započítají.</li>
+<li><b>Výpočty dnes</b> nahoře ukáže všechny tvé dnešní hry, poslední nahoře: kolik příkladů bylo napoprvé, opraveno a NEVÍM, celkový čas a čas na příklad. Zítra začne seznam znovu.</li>
 <li><b>VÝSLEDKY</b> nahoře ukáže tvou poslední hru příklad po příkladu: vždy se správným výsledkem a s tím, jestli byl OK, Oprava (červeně), NEVÍM nebo Nedohráno, a jak dlouho trval. Během hry se stisknout nedá.</li>
 <li><b>Trénink za předchozích 10 dní</b> ukáže, jak jsi trénoval předchozí dny, bez dneška. Dnešek se tam přidá až po půlnoci. <b>Trénink dnes</b> ukáže, jak ti to jde dnes. Rekordy se zapisují hned, i ty dnešní.</li>
 </ol><button class="btn" id="mHelpOk">Rozumím</button>`,true);
@@ -1054,7 +1067,7 @@ async function pinTaken(p){for(const x of DEV.kids){if(x.pt?x.pt===p:x.pin&&awai
 // první dítě převezme jen nastavení a vzhled; výsledky nepřihlášeného se přestanou ukazovat (vrátí se, jen když rodič odebere všechny děti)
 function adopt(id){['kn-lay','kn-d1','kn-d2','kn-dm','kn-theme'].forEach(n=>{try{const v=localStorage.getItem(n);if(v!=null)localStorage.setItem('kn-'+id+'-'+n.slice(3),v)}catch(e){}})}
 // vynulování: výsledky, hvězdičky a Trénink; nastavení příkladů a vzhled zůstávají
-function resetData(id){const pre=id?'kn-'+id+'-':'kn-';['log','sets','vzd','train','stars','stars10','stars5','stars3','start','last'].forEach(n=>{delete MEM[pre+n];try{localStorage.removeItem(pre+n)}catch(e){}});if(id==='nep'?!CUR:(id||null)===CUR){TRN=null;trDirty=false;PEND={}}}
+function resetData(id){const pre=id?'kn-'+id+'-':'kn-';['log','sets','vzd','train','stars','stars10','stars5','stars3','start','last','dnes'].forEach(n=>{delete MEM[pre+n];try{localStorage.removeItem(pre+n)}catch(e){}});if(id==='nep'?!CUR:(id||null)===CUR){TRN=null;trDirty=false;PEND={}}}
 // bez přihlášení se nehraje: bez rodičovského kódu sdělený kód, bez uživatelů rodičovský režim, jinak „Zadejte PIN“
 function needWho(){if(!DEV.parent)scrFirst();else if(!DEV.kids.length)parentAsk(true);else scrWho()}
 // návrat z rodičovského režimu: přihlášené dítě hraje dál, jinak výběr „Zadejte PIN“
