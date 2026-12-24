@@ -19,9 +19,9 @@ button{font:800 16px system-ui,sans-serif;min-height:48px;padding:6px 18px;borde
 <body>
 <main>
 <h1>Centrální kód</h1>
-<p>Zadej nový centrální kód dvakrát, 6 číslic (jen číslice). Mazací kód zůstane stejný. Kód se nikam neposílá: vznikne z něj jen soubor <b>centralni-kod.json</b> s otiskem.</p>
-<input id="c1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Nový centrální kód">
-<input id="c2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Znovu pro kontrolu">
+<p>Zadej nový centrální kód dvakrát, aspoň 8 znaků (písmena, číslice i jiné znaky; na velikosti písmen nezáleží). Mazací kód zůstane stejný. Kód se nikam neposílá: vznikne z něj jen soubor <b>centralni-kod.json</b> s otiskem.</p>
+<input id="c1" type="password" maxlength="64" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Nový centrální kód">
+<input id="c2" type="password" maxlength="64" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Znovu pro kontrolu">
 <p class="msg" id="msg"></p>
 <button id="go">Vytvořit soubor</button>
 <p class="tz">Stažený soubor nahraj do repozitáře hry na GitHubu místo starého (nebo ho dej Claudovi). Jakmile tam bude, starý centrální kód přestane platit na všech zařízeních, která se připojí k internetu.</p>
@@ -33,7 +33,7 @@ async function mkHash(code,it=150000){const salt=crypto.getRandomValues(new Uint
 const msg=(t,ok)=>{const m=document.getElementById('msg');m.textContent=t;m.className='msg'+(ok?' ok':'')};
 document.getElementById('go').onclick=async()=>{
   const a=document.getElementById('c1').value.trim().toLowerCase(),b=document.getElementById('c2').value.trim().toLowerCase();
-  if(!/^\d{6}$/.test(a))return msg('Kód musí mít 6 číslic (jen číslice).');
+  if(a.length<8)return msg('Kód musí mít aspoň 8 znaků.');
   if(a!==b)return msg('Kódy se neshodují.');
   if(!window.crypto||!crypto.subtle)return msg('Tento prohlížeč neumí otisk vytvořit. Otevři stránku v Chrome nebo Edge.');
   // mazací kód se převezme ze stávajícího souboru

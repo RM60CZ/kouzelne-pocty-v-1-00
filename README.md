@@ -14,10 +14,11 @@ Hra je jeden soubor `index.html`, stačí ho otevřít v prohlížeči.
 
 ## Více dětí a rodičovský přístup
 
-- Bez přihlášení se nehraje. Při úplně prvním otevření na zařízení se zadá sdělený kód (nejvýš 6 číslic)
-  a pak se dvakrát zadá vlastní rodičovský kód ze 6 číslic. Potom rodič založí aspoň jednoho uživatele.
+- Bez přihlášení se nehraje. Při úplně prvním otevření na zařízení se zadá sdělený kód (aspoň 8 znaků: písmena, číslice
+  i jiné znaky) a pak se dvakrát zadá vlastní rodičovský kód (aspoň 6 znaků, také písmena, číslice i jiné znaky).
+  Potom rodič založí aspoň jednoho uživatele. Rodičovský kód nastavený dřív (6 číslic) platí dál.
 - Po otevření hry je vždy obrazovka „Zadejte PIN“: 4 číslice přihlásí dítě (hra ho pozná podle PINu),
-  6 číslic rodičovský kód otevře rodičovský režim. Po 5 špatných pokusech je minutová pauza. Tlačítko Ukončit hru opustí.
+  rodičovský kód z číslic (nebo centrální kód ze 6 číslic) otevře rodičovský režim; kód s písmeny se zadává po dvojkliku na bručouna. Po 5 špatných pokusech je minutová pauza. Tlačítko Ukončit hru opustí.
 - Rodičovský režim: Přidat uživatele, Změna aktuálního kódu a Ukončit. Sám se při nečinnosti nezavírá.
   Otevře se i dvojklikem na bručouna vpravo a zadáním kódu.
 - Přidat uživatele („Zadejte, změňte data uživatele“): jméno a PIN ze 4 číslic zadává rodič. Dvě osoby nesmí mít
@@ -29,8 +30,9 @@ Hra je jeden soubor `index.html`, stačí ho otevřít v prohlížeči.
   Po 5 minutách nečinnosti se dítě odhlásí.
 - Přihlášené dítě má tlačítko Souboj: přepne do hry Souboj, jméno se předá samo a dítě může založit novou hru,
   nebo se připojit kódem. Kdo otevře Souboj přímo, může se jen připojit.
-- Pevný rodičovský kód autora je přímo v `index.html` (jen jako otisk) a platí jako sdělený kód při prvním spuštění.
-- Centrální kódy jsou dva, oba otevřou rodičovský režim na každém zařízení a na velikosti písmen nezáleží.
+- Pevný rodičovský kód autora je přímo v `index.html` (jen jako otisk, FIXP) a platí jako sdělený kód při prvním spuštění.
+  Nový otisk vytvoří stránka `sdeleny-kod.html`.
+- Centrální kódy jsou dva (nové aspoň 8 znaků, i písmena a jiné znaky), oba otevřou rodičovský režim na každém zařízení a na velikosti písmen nezáleží.
   Jeden z nich je zároveň mazací (viz níže). V repozitáři jsou jen jejich otisky v souboru `centralni-kod.json`; nový soubor vytvoří stránka `centralni-kod.html` (mazací kód zachová).
 
 ## Vymazání všeho
