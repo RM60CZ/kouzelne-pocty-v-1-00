@@ -1028,7 +1028,7 @@ function scrFirstNew(){G={mode:'firstnew'};
     if(await okFixed(a))return gMsg('Nový kód musí být jiný než dosavadní.');
     if(await pinTaken(a.slice(0,4)))return gMsg('První 4 číslice kódu jsou PIN uživatele, zvolte jiný kód.');
     DEV.parent=await mkHash(a);DEV.plen=a.length;DEV.pnum=/^\d+$/.test(a);DEV.pfail=0;PPRE=a.slice(0,4);saveDev();parentAsk(true)}}
-// rodičovský režim: jen Přidat uživatele (správa uživatelů) a Změna aktuálního kódu; ven se jde tlačítkem Hotovo ve správě uživatelů
+// rodičovský režim: jen Přidat uživatele (správa uživatelů) a Změna aktuálního kódu; ven se jde tlačítkem Zavřít ve správě uživatelů
 function scrStart(note){if(typeof note!=='string')note='';PM=true; // při volání z tlačítka (Zpět) sem přijde událost kliknutí, ne text
 G={mode:'start'};lastAct=Date.now();
   gOn(`<h2>Rodičovský režim</h2>${note?`<p class="gmsg ok" id="gmsg">${esc(note)}</p>`:''}<button class="gbtn go" id="gadd">Přidat uživatele</button><br><button class="gbtn" id="gcch">Změna aktuálního kódu</button><br><button class="gbtn" id="gend">Ukončit</button>`);
@@ -1049,27 +1049,44 @@ function scrSetParent(){G={mode:'set'};const back=!DEV.kids.length?scrStart:PM?(
 // starý přehled rodičovského režimu už není: vše jde přes Přidat uživatele (správa uživatelů) a Změna aktuálního kódu
 function panel(note){scrStart(note)}
 function confirmG(t,yes,back){G={mode:'confirm'};gOn(`<h2>Opravdu?</h2><p>${esc(t)}</p><button class="gbtn" id="gback">Ne</button><button class="gbtn red" id="gyes">Ano</button>`);$('gback').onclick=back||(()=>panel());$('gyes').onclick=yes}
-// správa uživatelů (Přidat uživatele): nahoře jméno a PIN, který zadá rodič (při psaní je vidět číselně), dole seznam všech uživatelů
-// v seznamu je PIN vidět číselně jen u uživatelů přidaných teď, do stisku Hotovo; jinak hvězdičky; dvojklik na uživatele otevře úpravu
+// správa uživatelů (Přidat uživatele): nahoře tlačítka, dole seznam všech uživatelů (je vidět vždy)
+// po otevření svítí jen Přidat dalšího (bez uživatelů Přidat uživatele) a Zavřít; Přidat dalšího ukáže pole Jméno a PIN,
+// Potvrdit se objeví, jakmile je v poli něco napsané; Potvrdit uživatele uloží, hned ho ukáže v seznamu a pole zase schová
+// Zavřít odejde bez ukládání; jsou-li pole rozepsaná, nejdřív se zeptá, jestli je zahodit
+// v seznamu je PIN vidět číselně jen u uživatelů přidaných teď, do stisku Zavřít; jinak hvězdičky; dvojklik na uživatele otevře úpravu
 // jméno ani PIN nesmí mít dva různí uživatelé; PIN se kvůli zobrazení ukládá i čitelně (pt), přihlašuje se dál přes otisk (pin)
-function scrUsers(added=[],note){const me={mode:'users'};G=me;PM=true;lastAct=Date.now();
-  gOn(`<h2>Zadejte, změňte data uživatele</h2><input class="gin" id="gname" maxlength="20" autocomplete="off" placeholder="Jméno"><input class="gin" id="gpn" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN (4 číslice)"><p class="gmsg${note?' ok':''}" id="gmsg">${note?esc(note):''}</p><button class="gbtn go" id="gok">Přidat dalšího</button><button class="gbtn" id="gdone">Hotovo</button>${DEV.kids.length?`<p class="tz">Uživatelé (dvojklikem otevřete úpravu):</p><div class="glist">${DEV.kids.map(k=>`<div class="guser" data-id="${k.id}" style="cursor:pointer;user-select:none"><b>${esc(k.name)}</b> · PIN <b>${!k.pin?'chybí, doplňte dvojklikem':added.includes(k.id)&&k.pt?k.pt:'****'}</b>${k.fail>=MAXF?' 🔒':''}</div>`).join('')}</div>`:''}`);
-  $('gbox').querySelectorAll('.guser').forEach(el=>dbl(el,()=>{if(!me.busy)scrEdit(kidById(el.dataset.id),added)}));
-  const add=async()=>{const name=$('gname').value.trim(),p=$('gpn').value;
-    if(!name){gMsg('Napiš jméno.');return false}
-    if(DEV.kids.some(x=>x.name.toLowerCase()===name.toLowerCase())){gMsg('Toto jméno už tu je.');return false}
-    if(!/^\d{4}$/.test(p)){gMsg('PIN musí mít 4 číslice.');return false}
-    if(PPRE&&p===PPRE){gMsg('PIN nesmí být stejný jako začátek rodičovského kódu.');return false}
-    me.busy=true;const taken=await pinTaken(p);
-    if(taken){me.busy=false;gMsg('Tento PIN už má jiný uživatel, zvolte jiný.');return false}
-    const id='d'+Date.now().toString(36);if(!DEV.kids.length)adopt(id);DEV.kids.push({id,name,pin:await mkHash(p),pt:p,plen:4,fail:0});saveDev();me.busy=false;added.push(id);return true};
-  $('gok').onclick=async()=>{if(me.busy)return;if(await add())scrUsers(added)};
-  // Hotovo: nic nevyplněno nebo PIN bez jména = nepřidá se nic; jméno i PIN = nejdřív se přidá; jméno bez PINu = musí se doplnit
-  $('gdone').onclick=async()=>{if(me.busy)return;const name=$('gname').value.trim(),p=$('gpn').value;
-    if(name&&!p)return gMsg('Doplňte PIN, nebo smažte jméno.');
-    if(name&&!await add())return;
-    if(!DEV.kids.length)return gMsg('Přidejte aspoň jednoho uživatele.');
-    gateHome()}}
+function scrUsers(added=[],note,form=false){const me={mode:'users'};G=me;PM=true;lastAct=Date.now();
+  const list=DEV.kids.length?`<p class="tz">Uživatelé (dvojklikem otevřete úpravu):</p><div class="glist">${DEV.kids.map(k=>`<div class="guser" data-id="${k.id}" style="cursor:pointer;user-select:none"><b>${esc(k.name)}</b> · PIN <b>${!k.pin?'chybí, doplňte dvojklikem':added.includes(k.id)&&k.pt?k.pt:'****'}</b>${k.fail>=MAXF?' 🔒':''}</div>`).join('')}</div>`:'';
+  const msg=`<p class="gmsg${note?' ok':''}" id="gmsg">${note?esc(note):''}</p>`;
+  gOn(`<h2>Zadejte, změňte data uživatele</h2>${form
+    ?`<input class="gin" id="gname" maxlength="20" autocomplete="off" placeholder="Jméno"><input class="gin" id="gpn" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN (4 číslice)">${msg}<button class="gbtn go" id="gok" hidden>Potvrdit</button><button class="gbtn" id="gdone">Zavřít</button>`
+    :`${msg}<button class="gbtn go" id="gnew">${DEV.kids.length?'Přidat dalšího':'Přidat uživatele'}</button><button class="gbtn" id="gdone">Zavřít</button>`}<div id="gask"></div>${list}`);
+  $('gbox').querySelectorAll('.guser').forEach(el=>dbl(el,()=>{if(!me.busy&&!filled())scrEdit(kidById(el.dataset.id),added)}));
+  const filled=()=>!!($('gname')&&($('gname').value.trim()||$('gpn').value));
+  // Zavřít: bez uživatelů se odejít nedá (hra by neměla koho přihlásit)
+  const leave=()=>{if(!DEV.kids.length){scrUsers(added,'',form);gMsg('Přidejte aspoň jednoho uživatele.');return}gateHome()};
+  $('gdone').onclick=()=>{if(me.busy)return;
+    if(!filled())return leave();
+    // rozepsané jméno nebo PIN: zeptá se, jestli je zahodit
+    $('gok').hidden=true;$('gdone').hidden=true;gMsg('');
+    $('gask').innerHTML='<p class="gmsg">Jméno a PIN nejsou uložené. Zahodit je?</p><button class="gbtn" id="gstay">Pokračovat v zadávání</button><button class="gbtn red" id="gdrop">Zahodit a zavřít</button>';
+    $('gstay').onclick=()=>{$('gask').innerHTML='';$('gdone').hidden=false;$('gok').hidden=!filled();$('gname').focus()};
+    $('gdrop').onclick=leave};
+  if(!form){$('gnew').onclick=()=>scrUsers(added,'',true);return}
+  // Potvrdit se ukáže, jakmile je v jednom z polí něco napsané
+  const showOk=()=>{if(!$('gask').innerHTML)$('gok').hidden=!filled()};
+  $('gname').addEventListener('input',showOk);$('gpn').addEventListener('input',showOk);
+  $('gok').onclick=async()=>{if(me.busy)return;const name=$('gname').value.trim(),p=$('gpn').value;
+    // chybějící údaje: řekne, co chybí; uložit jde jen jméno i PIN zároveň
+    if(!name&&!p)return gMsg('Vyplňte jméno a PIN. Pokud nechcete nikoho přidat, zmáčkněte Zavřít.');
+    if(!name)return gMsg('Chybí jméno.');
+    if(!p)return gMsg('Chybí PIN (4 číslice).');
+    if(DEV.kids.some(x=>x.name.toLowerCase()===name.toLowerCase()))return gMsg('Toto jméno už tu je.');
+    if(!/^\d{4}$/.test(p))return gMsg('PIN musí mít 4 číslice.');
+    if(PPRE&&p===PPRE)return gMsg('PIN nesmí být stejný jako začátek rodičovského kódu.');
+    me.busy=true;if(await pinTaken(p)){me.busy=false;return gMsg('Tento PIN už má jiný uživatel, zvolte jiný.')}
+    const id='d'+Date.now().toString(36);if(!DEV.kids.length)adopt(id);DEV.kids.push({id,name,pin:await mkHash(p),pt:p,plen:4,fail:0});saveDev();me.busy=false;added.push(id);
+    scrUsers(added,'Přidáno: '+name)}}
 // úprava uživatele (dvojklik v seznamu): jméno jde změnit, výsledky vynulovat; PIN je vidět číselně, ale změnit nejde (je na něm vše vázáno)
 function scrEdit(k,added=[]){if(!k)return scrUsers(added);G={mode:'edit'};lastAct=Date.now();
   gOn(`<h2>Úprava uživatele</h2><input class="gin" id="gname" maxlength="20" autocomplete="off" placeholder="Jméno" value="${esc(k.name)}">${k.pin?`<p>PIN: <b>${k.pt?k.pt:'zadaný dřív, číselně není uložený'}</b></p>`:'<p class="tz">Uživatel zatím nemá PIN. Bez něj se nepřihlásí, doplňte ho (jen jednou, pak už nejde změnit):</p><input class="gin" id="gpn" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN (4 číslice)"><button class="gbtn" id="gsetpin">Uložit PIN</button>'}${k.fail>=MAXF?'<p class="tz">🔒 PIN je zablokovaný po špatných pokusech.</p>':''}<p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Uložit jméno</button>${k.fail>=MAXF?'<button class="gbtn" id="gunl">Odblokovat</button>':''}<br><button class="gbtn red" id="gres">Vynulovat výsledky</button><button class="gbtn red" id="gdel">Odebrat</button><br><button class="gbtn" id="gback">Zpět</button>`);

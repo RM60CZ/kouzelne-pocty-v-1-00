@@ -21,9 +21,11 @@ Hra je jeden soubor `index.html`, stačí ho otevřít v prohlížeči.
   rodičovský kód z číslic (nebo centrální kód ze 6 číslic) otevře rodičovský režim; kód s písmeny se zadává po dvojkliku na bručouna. Po 5 špatných pokusech je minutová pauza. Tlačítko Ukončit hru opustí.
 - Rodičovský režim: Přidat uživatele, Změna aktuálního kódu a Ukončit. Sám se při nečinnosti nezavírá.
   Otevře se i dvojklikem na bručouna vpravo a zadáním kódu.
-- Přidat uživatele („Zadejte, změňte data uživatele“): jméno a PIN ze 4 číslic zadává rodič. Dvě osoby nesmí mít
+- Přidat uživatele („Zadejte, změňte data uživatele“): nejdřív svítí jen Přidat dalšího a Zavřít. Přidat dalšího ukáže pole
+  Jméno a PIN, po napsání se objeví Potvrdit (uloží a hned ukáže v seznamu; když něco chybí, řekne co). Zavřít odejde
+  bez ukládání, rozepsané údaje nejdřív nabídne zahodit. Jméno a PIN ze 4 číslic zadává rodič. Dvě osoby nesmí mít
   stejné jméno ani PIN a PIN se nesmí shodovat s prvními 4 číslicemi rodičovského kódu. Dole je seznam uživatelů;
-  PIN právě přidaných je vidět číselně do stisku Hotovo, pak jen hvězdičky.
+  PIN právě přidaných je vidět číselně do stisku Zavřít, pak jen hvězdičky.
 - Dvojklik na uživatele v seznamu otevře úpravu: změna jména, vynulování výsledků, odebrání. PIN je vidět číselně,
   ale změnit nejde (je na něm vše vázáno). Kvůli tomu se PIN ukládá v prohlížeči i čitelně, ne jen jako otisk.
 - Každé dítě má své výsledky i nastavení (počet příkladů, číslice, zápis, bručoun). Rozehraný příklad se nepamatuje.
