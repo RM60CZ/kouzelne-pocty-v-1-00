@@ -33,7 +33,7 @@ Hra je jeden soubor `index.html`, stačí ho otevřít v prohlížeči.
 - Pevný rodičovský kód autora je přímo v `index.html` (jen jako otisk, FIXP) a platí jako sdělený kód při prvním spuštění.
   Nový otisk vytvoří stránka `sdeleny-kod.html`.
 - Centrální kódy jsou dva (nové aspoň 8 znaků, i písmena a jiné znaky), oba otevřou rodičovský režim na každém zařízení a na velikosti písmen nezáleží.
-  Jeden z nich je zároveň mazací (viz níže). V repozitáři jsou jen jejich otisky v souboru `centralni-kod.json`; nový soubor vytvoří stránka `centralni-kod.html` (mazací kód zachová).
+  Jeden z nich je zároveň mazací (viz níže). V repozitáři jsou jen jejich otisky v souboru `centralni-kod.json`; nový soubor vytvoří stránka `centralni-kod.html` (mazací kód zachová). Otisk nového mazacího kódu vytvoří stránka `mazaci-kod.html`.
 
 ## Vymazání všeho
 
