@@ -17,8 +17,8 @@ Hra je jeden soubor `index.html`, stačí ho otevřít v prohlížeči.
 - Bez přihlášení se nehraje. Při úplně prvním otevření na zařízení se zadá sdělený kód (aspoň 8 znaků: písmena, číslice
   i jiné znaky) a pak se dvakrát zadá vlastní rodičovský kód (aspoň 6 znaků, také písmena, číslice i jiné znaky).
   Potom rodič založí aspoň jednoho uživatele. Rodičovský kód nastavený dřív (6 číslic) platí dál.
-- Po otevření hry je vždy obrazovka „Zadejte PIN“: 4 číslice přihlásí dítě (hra ho pozná podle PINu),
-  rodičovský kód z číslic (nebo centrální kód ze 6 číslic) otevře rodičovský režim; kód s písmeny se zadává po dvojkliku na bručouna. Po 5 špatných pokusech je minutová pauza. Tlačítko Ukončit hru opustí.
+- Po otevření hry je vždy obrazovka „Zadejte PIN“: přesně 4 číslice přihlásí dítě (hra ho pozná podle PINu).
+  Rodič zaškrtne RK (při každém otevření vypnuté, jen ručně): objeví se textové pole pro rodičovský nebo centrální kód (písmena, číslice i znaky, aspoň 6). Kód jde zadat i po dvojkliku na bručouna. Po 5 špatných pokusech je minutová pauza. Tlačítko Ukončit hru opustí.
 - Rodičovský režim: Přidat uživatele, Změna aktuálního kódu a Ukončit. Sám se při nečinnosti nezavírá.
   Otevře se i dvojklikem na bručouna vpravo a zadáním kódu.
 - Přidat uživatele („Zadejte, změňte data uživatele“): nejdřív svítí jen Přidat dalšího a Zavřít. Přidat dalšího ukáže pole

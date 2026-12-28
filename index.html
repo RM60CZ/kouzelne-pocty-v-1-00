@@ -214,7 +214,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .gbtn.go{background:var(--green);border-color:var(--green);color:#fff}.gbtn.red{border-color:var(--coral);color:var(--coral)}.gbtn:disabled{opacity:.4;cursor:default}
 .gbtn:focus-visible,.gkid:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .pinv{font:800 44px/1 "Baloo 2",sans-serif;letter-spacing:10px;min-height:56px;margin:10px 0}
-.gpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:320px;margin:8px auto}.gpad .key{min-height:56px}
+#gbox [hidden]{display:none}.grk{display:flex;align-items:center;justify-content:center;gap:8px;font:800 18px Nunito,sans-serif;margin:8px auto;cursor:pointer;user-select:none;width:fit-content}.grk input{width:22px;height:22px;margin:0;cursor:pointer;accent-color:var(--coral)}.gpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:320px;margin:8px auto}.gpad .key{min-height:56px}
 .gin{font:800 20px Nunito,sans-serif;width:100%;max-width:320px;min-height:48px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:center;margin:4px 0}
 .gmsg{min-height:1.5em;font-weight:800;color:var(--coral)}.gmsg.ok{color:var(--green)}
 .glist{text-align:left;margin:12px 0;display:grid;gap:8px}.glist>div{border:2px solid var(--line);border-radius:14px;padding:8px 10px}.glist b{font-size:18px}
@@ -785,6 +785,7 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
   modal(`<h2>Jak hrát?</h2><ol class="help">
 <li><b>Přihlášení:</b> po otevření hry zadej v okně <b>Zadejte PIN</b> svůj PIN ze 4 číslic, hra pozná, kdo jsi. PIN ti založí rodič. Jakmile je správně, hned jsi ve hře, nic dalšího nemačkáš. Hra si pamatuje tvoje výsledky i nastavení, jen rozehraný příklad ne. Po hraní klikni na <b>Odhlásit</b>. Po zavření hry se přihlašuješ znovu.</li>
 <li>Když PIN zadáš <b>5× špatně</b>, musíš chvilku (1 minutu) počkat.</li>
+<li><b>Pro rodiče:</b> v okně <b>Zadejte PIN</b> zaškrtněte <b>RK</b> (rodičovský kód). Místo číselné klávesnice se objeví pole, do kterého jde napsat rodičovský kód z písmen, číslic i znaků (aspoň 6). Správný kód hned otevře rodičovský režim. RK je při každém otevření okna vypnuté, zapíná se jen ručně; odškrtnutím se vrátíte k PINu. PIN dítěte je vždy přesně 4 číslice.</li>
 <li><b>Vyber bručouna</b> v řádku pod loukou. Každý počítá něco jiného:
 <div class="hsg"><span><b>+</b>sčítání</span><span><b>−</b>odčítání</span><span><b>±</b>obojí</span><span><b>×</b>násobení</span><span><b>:</b>dělení</span><span><b>?</b>směs</span></div>
 Šutrák <b>?</b> míchá sčítání, odčítání a násobení.</li>
@@ -929,7 +930,7 @@ const whoUpd=()=>{const k=CUR&&kidById(CUR);GUEST=false;$('who').textContent=k?k
 $('soubojb').onclick=()=>{const k=CUR&&kidById(CUR);if(!k)return;try{localStorage.setItem('kn-souboj-jmeno',k.name)}catch(e){}location.replace('../kouzelne-pocty-souboj-v-1-00/?novy=1')};
 
 // přihlášení jen PINem: 4 číslice = dítě (podle PINu se samo přiřadí), rodičovský kód z číslic nebo centrální kód z 6 číslic otevře rodičovský režim;
-// kód s písmeny se zadává po dvojkliku na bručouna
+// rodičovský kód (i s písmeny a znaky) se zadává po zaškrtnutí RK pod PINem nebo po dvojkliku na bručouna
 // špatné pokusy se počítají společně; po 5 špatných je minutová pauza; dvojklik na bručouna dál otevře zadání kódu (i centrálního)
 let PPRE=null; // první 4 číslice rodičovského kódu, jen v paměti po jeho zadání: PIN dítěte s nimi nesmí být stejný (jinak by se při psaní kódu přihlásilo dítě)
 const LLOCK=60000,lockLeft=()=>(DEV.llock||0)+LLOCK-Date.now();
@@ -937,10 +938,18 @@ const LLOCK=60000,lockLeft=()=>(DEV.llock||0)+LLOCK-Date.now();
 // jakmile je někdo smaže, odejde z obrazovky nebo obnoví stránku
 function pinMiss(){if(!DEV.pm)return false;DEV.pm=0;DEV.lfail=(DEV.lfail||0)+1;if(DEV.lfail>=MAXF)DEV.llock=Date.now();saveDev();return true}
 function scrWho(){PM=false;pinMiss();G={mode:'pin',pin:''};
-  gOn(`<h2>Zadejte PIN</h2><div class="gmon" id="gmon">${monSVG(MONS[S?S.m:0],false)}</div><div class="pinv" id="pinv"></div><p class="gmsg" id="gmsg"></p><div class="gpad">${['1','2','3','4','5','6','7','8','9','clr','0','del'].map(x=>`<button class="key${x.length>1?' del':''}" data-k="${x}" aria-label="${x==='del'?'Smazat číslici':x==='clr'?'Smazat vše':x}">${x==='del'?'⌫':x==='clr'?'C':x}</button>`).join('')}</div><button class="gbtn go" id="gok">Přihlásit</button><button class="gbtn" id="gquit">Ukončit</button>`);
+  gOn(`<h2 id="gh">Zadejte PIN</h2><div class="gmon" id="gmon">${monSVG(MONS[S?S.m:0],false)}</div><div class="pinv" id="pinv"></div><input class="gin" id="gcode" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="${CMAX}" placeholder="Rodičovský kód" hidden><p class="gmsg" id="gmsg"></p><label class="grk"><input type="checkbox" id="grk" autocomplete="off"> RK</label><div class="gpad" id="gpadw">${['1','2','3','4','5','6','7','8','9','clr','0','del'].map(x=>`<button class="key${x.length>1?' del':''}" data-k="${x}" aria-label="${x==='del'?'Smazat číslici':x==='clr'?'Smazat vše':x}">${x==='del'?'⌫':x==='clr'?'C':x}</button>`).join('')}</div><button class="gbtn go" id="gok">Přihlásit</button><button class="gbtn" id="gquit">Ukončit</button>`);
   pinShow();lockTick();
   $('gbox').onclick=e=>{const b=e.target.closest('.gpad .key');if(b)pinKey(b.dataset.k)};
-  $('gok').onclick=pinGo;$('gquit').onclick=quitGame;dbl($('gmon'),parentAsk)}
+  $('gok').onclick=()=>G.mode==='code'?rkGo():pinGo();$('gquit').onclick=quitGame;dbl($('gmon'),parentAsk);
+  // RK (rodičovský kód): při každém otevření vypnuté; zapne se jen ručně. Pak místo PINu textové pole: písmena, číslice i znaky, aspoň ${PMIN}
+  $('grk').checked=false;
+  $('grk').onchange=()=>{if(!$('grk').checked){scrWho();return}
+    pinMiss();G={mode:'code'};$('gh').textContent='Zadejte rodičovský kód';['pinv','gpadw'].forEach(i=>$(i).hidden=true);const c=$('gcode');c.hidden=false;c.value='';$('gok').disabled=false;
+    gMsg(DEV.pfail>=MAXF?'Rodičovský kód je zamčený. Otevře ho jen centrální kód.':'');c.focus();
+    c.oninput=()=>{const v=c.value;if(v.length>=PMIN)codeTry(v,v.length===DEV.plen)}}}
+// RK: Přihlásit / Enter; kratší kód než ${PMIN} znaků se nepočítá jako pokus
+function rkGo(){const c=$('gcode').value;if(!c)return;if(c.length<PMIN)return gMsg(`Rodičovský kód má aspoň ${PMIN} znaků.`);codeTry(c,true)}
 // Ukončit: zkusí zavřít kartu; prohlížeč to stránce většinou nedovolí, pak se ukáže „Hra je ukončena“
 function quitGame(){G={mode:'quit'};try{window.close()}catch(e){}
   setTimeout(()=>{if(G.mode!=='quit')return;gOn(`<h2>Hra je ukončena</h2><p>Teď můžeš zavřít okno (kartu) prohlížeče.</p><button class="gbtn go" id="gback">Hrát znovu</button>`);$('gback').onclick=scrWho},300)}
@@ -948,21 +957,17 @@ const locked=()=>(DEV.lfail||0)>=MAXF&&lockLeft()>0;
 function lockTick(){if(G.mode!=='pin')return;if(locked()){gMsg(`Moc špatných pokusů. Zkus to znovu za ${Math.ceil(lockLeft()/1000)} s.`);setTimeout(lockTick,1000)}else if((DEV.lfail||0)>=MAXF){DEV.lfail=0;saveDev();gMsg('Můžeš to zkusit znovu.',true)}}
 // PIN je vidět jen jako hvězdičky
 const pinShow=()=>{$('pinv').textContent=G.pin?'*'.repeat(G.pin.length):' ';$('gok').disabled=G.pin.length<4};
-function pinKey(x){if(G.mode!=='pin'||G.busy||locked())return;if(x==='del')G.pin=G.pin.slice(0,-1);else if(x==='clr')G.pin='';else if(G.pin.length<pLen())G.pin+=x;pinShow();
+function pinKey(x){if(G.mode!=='pin'||G.busy||locked())return;if(x==='del')G.pin=G.pin.slice(0,-1);else if(x==='clr')G.pin='';else if(G.pin.length<4)G.pin+=x;pinShow();
   if(G.pin.length<4&&pinMiss()){G.pin='';pinShow();if(locked())lockTick();else gMsg('Špatný PIN. '+pokusy(MAXF-DEV.lfail));return}
-  if(x!=='del'&&x!=='clr'&&(G.pin.length===4||G.pin.length===6||G.pin.length===pLen()))pinAuto(false)}
+  if(x!=='del'&&x!=='clr'&&G.pin.length===4)pinAuto(false)}
 // najde dítě podle PINu (čitelný PIN, u starších uživatelů otisk)
 async function kidByPin(p){for(const k of DEV.kids)if(k.pt?k.pt===p:k.pin&&await okHash(p,k.pin))return k;return null}
-// správný PIN přihlásí hned bez potvrzení; od 6 číslic se zkouší rodičovský a centrální kód; špatný pokus se počítá při plné délce rodičovského kódu nebo po Přihlásit
-async function pinAuto(final){const p=G.pin;if(p.length<4)return;G.busy=true;
-  let k=null,par=false;
-  if(p.length===4)k=await kidByPin(p);
-  else if(p.length>=6)par=(DEV.pfail<MAXF&&pNum()&&(final||p.length===pLen())&&await okHash(p,DEV.parent))||await okCentral(p);
+// správný PIN (přesně 4 číslice) přihlásí hned bez potvrzení; rodičovský a centrální kód se zadávají po zaškrtnutí RK
+async function pinAuto(final){const p=G.pin;if(p.length!==4)return;G.busy=true;
+  const k=await kidByPin(p);
   G.busy=false;if(G.mode!=='pin'||G.pin!==p)return;
   if(k){G.mode='';k.fail=0;DEV.lfail=0;DEV.pm=0;saveDev();login(k.id);return}
-  if(par){G.mode='';DEV.lfail=0;DEV.pm=0;DEV.pfail=0;PPRE=p.slice(0,4);saveDev();scrStart();return}
-  // 4 číslice bez shody: může jít o začátek rodičovského kódu; pokus se započítá po smazání, odchodu, Přihlásit / Enter nebo při plné délce rodičovského kódu
-  if(!final&&p.length<pLen()){DEV.pm=1;saveDev();return}
+  // PIN je vždy přesně 4 číslice: bez shody je to hned špatný pokus (rodičovský kód se zadává přes RK)
   DEV.pm=1;pinMiss();G.pin='';pinShow();
   if(locked())lockTick();else gMsg('Špatný PIN. '+pokusy(MAXF-DEV.lfail))}
 const pinGo=()=>{if(G.mode==='pin'&&!G.busy&&!locked())pinAuto(true)};
