@@ -900,7 +900,7 @@ const kmapd=c=>c.replace(/[ěľščřťžýáíé+]/gi,x=>x==='+'?'1':KMAP[x.toL
 const okCode=async(c,h)=>!!h&&(await okHash(c,h)||(kmapd(c)!==c&&await okHash(kmapd(c),h)));
 const okCentral=async c=>{c=c.trim().toLowerCase();return await okCode(c,centralHash())||await okCode(c,wipeHash())};
 // pevný rodičovský kód uživatele: platí vždy a na každém zařízení (i při zamčeném rodičovském kódu); ve zdroji je jen otisk
-const FIXP='pbkdf2$300000$wIJOd7w4jcmYVhhpeC450g==$gEfjzg+4gvyiMvx/U0T56Hnn66gjF3Doe0E0GnEnnYw=';
+const FIXP='pbkdf2$300000$dXbVYLipCpxjr4nrUh2fdw==$czqnI+hdbFQRpgIEmLLFAkB04Mt1LjCX0TbuR9FzNoI=';
 const okFixed=c=>okCode(c.trim(),FIXP);
 // délky kódů: sdělený (a centrální) aspoň 8 znaků, rodičovský aspoň 6, nejvýš 64; PIN dítěte jen 4 číslice
 const FMIN=8,PMIN=6,CMAX=64;
