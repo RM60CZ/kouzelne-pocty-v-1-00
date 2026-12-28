@@ -26,6 +26,9 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .wrap{max-width:1180px;margin:0 auto;padding:8px max(16px,3vw) 24px}
+/* na celé obrazovce je hra vycentrovaná i na výšku; když je vyšší než obrazovka, začíná nahoře (auto okraje se zmenší na 0) */
+:root:fullscreen body,:root:-webkit-full-screen body{min-height:100vh;display:flex;flex-direction:column}
+:root:fullscreen .wrap,:root:-webkit-full-screen .wrap{margin:auto;box-sizing:border-box;width:min(100%,calc(1180px + 2*max(16px,3vw)));max-width:none}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:8px}
 .top h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0}
 .endb{margin-left:auto}.top .listb{margin-left:0;border-color:var(--blue);color:var(--blue)}.top .listb:hover{background:var(--blue);color:#fff}
