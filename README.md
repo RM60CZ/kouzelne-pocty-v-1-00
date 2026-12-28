@@ -18,10 +18,10 @@ Hra je jeden soubor `index.html`, stačí ho otevřít v prohlížeči.
   i jiné znaky) a pak se dvakrát zadá vlastní rodičovský kód (aspoň 6 znaků, také písmena, číslice i jiné znaky).
   Potom rodič založí aspoň jednoho uživatele. Rodičovský kód nastavený dřív (6 číslic) platí dál.
 - Po otevření hry je vždy obrazovka „Zadejte PIN“: přesně 4 číslice přihlásí dítě (hra ho pozná podle PINu).
-  Rodič zaškrtne RK (při každém otevření vypnuté, jen ručně): objeví se textové pole pro rodičovský nebo centrální kód (písmena, číslice i znaky, aspoň 6). Kód jde zadat i po dvojkliku na bručouna. Po 5 špatných pokusech je minutová pauza. Tlačítko Ukončit hru opustí.
-- Rodičovský režim: Přidat uživatele, Změna aktuálního kódu a Ukončit. Sám se při nečinnosti nezavírá.
-  Otevře se i dvojklikem na bručouna vpravo a zadáním kódu.
-- Přidat uživatele („Zadejte, změňte data uživatele“): nejdřív svítí jen Přidat dalšího a Zavřít. Přidat dalšího ukáže pole
+  Rodič zaškrtne RK (při každém otevření vypnuté, jen ručně): objeví se textové pole pro rodičovský nebo centrální kód (písmena, číslice i znaky, aspoň 6). Tlačítko Přihlásit není: PIN i kód se zkoušejí samy, jakmile jsou celé (kód i Enterem). Dvojklik na bručouna nic neotevírá. Po 5 špatných pokusech je minutová pauza. Tlačítko Ukončit hru opustí.
+- Rodičovský režim: Přidat uživatele + PIN, Změna RK (změna rodičovského kódu) a Ukončit. Sám se při nečinnosti nezavírá.
+  Otevře se jen přes RK na obrazovce „Zadejte PIN“.
+- Přidat uživatele („Zadejte, změňte data uživatele“): nejdřív svítí jen Přidat dalšího a Zavřít (dokud není žádný uživatel, místo Zavřít je Zpět do rodičovského režimu). Na konci každého řádku uživatele je zaškrtávátko Změna, které otevře úpravu (funguje i dvojklik). Přidat dalšího ukáže pole
   Jméno a PIN, po napsání se objeví Potvrdit (uloží a hned ukáže v seznamu; když něco chybí, řekne co). Zavřít odejde
   bez ukládání, rozepsané údaje nejdřív nabídne zahodit. Jméno a PIN ze 4 číslic zadává rodič. Dvě osoby nesmí mít
   stejné jméno ani PIN a PIN se nesmí shodovat s prvními 4 číslicemi rodičovského kódu. Dole je seznam uživatelů;
