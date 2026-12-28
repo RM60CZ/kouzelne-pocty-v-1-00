@@ -932,7 +932,7 @@ const dbl=(el,fn)=>{let t=0;el.addEventListener('pointerup',()=>{const n=Date.no
 // nahoře: přihlášené dítě + Odhlásit; bez přihlášení se nehraje (Nepřihlášený už není)
 const whoUpd=()=>{const k=CUR&&kidById(CUR);GUEST=false;$('who').textContent=k?k.name:'';$('outb').style.display=k?'':'none';$('inb').style.display='none';$('soubojb').hidden=!k};
 // Souboj: jen pro přihlášené dítě; jeho jméno se předá přes sdílené úložiště (ne v adrese) a Souboj hned vytvoří kód hry
-$('soubojb').onclick=()=>{const k=CUR&&kidById(CUR);if(!k)return;try{localStorage.setItem('kn-souboj-jmeno',k.name)}catch(e){}location.replace('../kouzelne-pocty-souboj-v-1-00/?novy=1')};
+$('soubojb').onclick=()=>{const k=CUR&&kidById(CUR);if(!k)return;try{localStorage.setItem('kn-souboj-jmeno',k.name)}catch(e){}location.replace('../bitva-cisel/?novy=1')};
 
 // přihlášení jen PINem: 4 číslice = dítě (podle PINu se samo přiřadí), rodičovský kód z číslic nebo centrální kód z 6 číslic otevře rodičovský režim;
 // rodičovský kód (i s písmeny a znaky) se zadává po zaškrtnutí RK pod PINem nebo po dvojkliku na bručouna
