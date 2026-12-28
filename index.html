@@ -342,7 +342,12 @@ const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 const R10=n=>r(10**(n-1),10**n-1);
-function gen(){
+// příklad: u sčítání ani odčítání se nikdy nepřičítá ani neodečítá 0 nebo 1 (žádné 1 + 5, 5 + 1, 7 − 1);
+// stejný příklad nikdy dvakrát hned za sebou (3 + 4 a pak 4 + 3 je taky stejný)
+const sameQ=(x,y)=>!!x&&!!y&&x.op===y.op&&((x.a===y.a&&x.b===y.b)||((x.op==='+'||x.op==='*')&&x.a===y.b&&x.b===y.a));
+const badQ=q=>(q.op==='+'&&(q.a<2||q.b<2))||(q.op==='-'&&q.b<2);
+function gen(){let q;for(let i=0;i<300;i++){q=gen1();if(!badQ(q)&&!sameQ(q,S.q))return q}return q}
+function gen1(){
   const op=pick(MONS[S.m].o),d1=S.d1||1,d2=Math.min(S.d2||1,d1,op==='*'&&MONS[S.m].f==='rock'?2:9);
   let a=R10(d1),b=R10(d2);
   // dělení: jakékoli, i se zbytkem; výsledek spočítaný na zvolený počet desetinných míst (0–4) bez zaokrouhlení, další číslice se zahodí (2 : 3 na 2 místa = 0,66)
