@@ -653,6 +653,8 @@ const povely=t=>t.toLowerCase().split(/[^a-zá-ž]+/).map(x=>/^(zpět|zpátky|sp
     for(;j<e.results.length&&e.results[j].isFinal;j++){const t=e.results[j][0].transcript.trim(),uz=Math.min(povely(t).length,hotovo);hotovo-=uz;slysim(t,uz)}
     zaklad=j;
     let zbytek='';for(;j<e.results.length;j++)zbytek+=' '+e.results[j][0].transcript;
+    // když prohlížeč větu uzavře s méně povely, než průběžně ukazoval, nesmí přebytek spolknout další „zpět“
+    if(!zbytek)hotovo=0;
     const c=povely(zbytek);if(c.length>hotovo){const n=c.slice(hotovo);hotovo=c.length;slysim(n.map(x=>x==='del'?'zpět':'smazat').join(' '),0)}}
   // povel řečený, zatímco letí koule, se neztratí: počká, až hra zase reaguje
   function proved(x,pokus){if(busy&&(x==='del'||x==='clr')&&!(pokus>40)){setTimeout(()=>proved(x,(pokus||0)+1),150);return}press(x)}
