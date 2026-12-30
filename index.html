@@ -624,18 +624,18 @@ function hlasPovely(text,des){
   t=des?t.replace(/ (čárka|celá|celých) /g,' , ').replace(/(\d)\.(\d)/g,'$1,$2'):t.replace(/(\d)[.,](?=\d)/g,'$1');
   // „dvoj nula“ rozdělené na dvě slova je pořád jen „dvojnula“
   t=t.replace(/ (dvoj|troj) nul[ay](?= )/g,' $1');
-  t=t.replace(/(zpět|zpátky|spět),/g,'$1 ');
+  t=t.replace(/ z pět(?= )/g,' zpět').replace(/(zpět|zpátky|spět|zpet|zpěd|vzpět|zpěv),/g,'$1 ');
   const w=t.replace(/,/g,des?' , ':' ').split(/[\s\u00a0-]+/).filter(Boolean),out=[];
   for(let i=0;i<w.length;i++){
     const x=w[i],d=/^\d+$/.test(x)?x:CISLA[x],dalsi=w[i+1]||'';
     // „dvě nuly“, „3 nuly“: tolik nul za sebou
-    if(/^(zpět|zpátky|spět)$/.test(x))out.push('del');
+    if(/^(zpět|zpátky|spět|zpet|zpěd|vzpět|zpěv)$/.test(x))out.push('del');
     else if(/^(smazat|smaž|znovu)$/.test(x)){out.push('clr');if(/^(vše|všechno)$/.test(dalsi))i++}
     else if(d&&d.length===1&&+d>1&&/^(nuly|nul)$/.test(dalsi)){out.push(...'0'.repeat(+d));i++}
     else if(d)out.push(...d);
     else if(x===','&&des)out.push(',')}
   return out}
-const povely=t=>t.toLowerCase().split(/[^a-zá-ž]+/).map(x=>/^(zpět|zpátky|spět)$/.test(x)?'del':/^(smazat|smaž|znovu)$/.test(x)?'clr':null).filter(Boolean);
+const povely=t=>t.toLowerCase().replace(/(^| )z pět(?![a-zá-ž])/g,'$1zpět').split(/[^a-zá-ž]+/).map(x=>/^(zpět|zpátky|spět|zpet|zpěd|vzpět|zpěv)$/.test(x)?'del':/^(smazat|smaž|znovu)$/.test(x)?'clr':null).filter(Boolean);
 (function(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$('micb');if(!SR)return;
   let on=false,rec=null;
@@ -647,7 +647,13 @@ const povely=t=>t.toLowerCase().split(/[^a-zá-ž]+/).map(x=>/^(zpět|zpátky|sp
   setInterval(stav,300);
   function vypni(t){on=false;stav();if(rec){rec.onend=null;rec.abort();rec=null}rekni(t||'')}
   // zaklad = první ještě neuzavřený úsek řeči, hotovo = kolik povelů „zpět“ a „smazat“ z něj už je provedeno
-  let zaklad=0,hotovo=0;
+  let zaklad=0,hotovo=0,ceka=0,videno=0;
+  // zkušební výpis toho, co prohlížeč slyší: jen na adrese s ?hlas=test
+  const LADENI=/[?&]hlas=test/.test(location.search);
+  function ladim(e){let p=document.getElementById('hlaslog');
+    if(!p){p=document.createElement('pre');p.id='hlaslog';p.style.cssText='position:fixed;left:6px;bottom:6px;z-index:9999;margin:0;padding:6px 10px;max-width:92vw;white-space:pre-wrap;font:13px monospace;background:#000c;color:#fff;border-radius:8px;pointer-events:none';document.body.appendChild(p)}
+    const r=[...e.results].slice(e.resultIndex).map(x=>(x.isFinal?'hotovo ':'slyším ')+'„'+x[0].transcript.trim()+'“').join(' + ');
+    p.textContent=(p.textContent+'\n'+new Date().toLocaleTimeString('cs-CZ')+' '+r+' | provedeno '+hotovo).split('\n').slice(-12).join('\n')}
   function vysledky(e){
     let j=zaklad;
     for(;j<e.results.length&&e.results[j].isFinal;j++){const t=e.results[j][0].transcript.trim(),uz=Math.min(povely(t).length,hotovo);hotovo-=uz;slysim(t,uz)}
@@ -655,7 +661,11 @@ const povely=t=>t.toLowerCase().split(/[^a-zá-ž]+/).map(x=>/^(zpět|zpátky|sp
     let zbytek='';for(;j<e.results.length;j++)zbytek+=' '+e.results[j][0].transcript;
     // když prohlížeč větu uzavře s méně povely, než průběžně ukazoval, nesmí přebytek spolknout další „zpět“
     if(!zbytek)hotovo=0;
-    const c=povely(zbytek);if(c.length>hotovo){const n=c.slice(hotovo);hotovo=c.length;slysim(n.map(x=>x==='del'?'zpět':'smazat').join(' '),0)}}
+    const c=povely(zbytek);videno=c.length;
+    // prohlížeč občas slovo z rozpracované věty zase ubere: když to tak zůstane, počítá se od nižšího čísla, aby další „zpět“ nezapadlo
+    if(videno>=hotovo){clearTimeout(ceka);ceka=0}else if(!ceka)ceka=setTimeout(()=>{ceka=0;hotovo=Math.min(hotovo,videno)},700);
+    if(LADENI)ladim(e);
+    if(c.length>hotovo){const n=c.slice(hotovo);hotovo=c.length;slysim(n.map(x=>x==='del'?'zpět':'smazat').join(' '),0)}}
   // povel řečený, zatímco letí koule, se neztratí: počká, až hra zase reaguje
   function proved(x,pokus){if(busy&&(x==='del'||x==='clr')&&!(pokus>40)){setTimeout(()=>proved(x,(pokus||0)+1),150);return}press(x)}
   function slysim(text,uz){
