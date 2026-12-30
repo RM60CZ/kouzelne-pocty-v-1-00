@@ -614,8 +614,8 @@ const CISLA={nula:'0',nulu:'0',jedna:'1','jednu':'1','jeden':'1','jednička':'1'
 function hlasPovely(text,des){
   let t=' '+String(text).toLowerCase().trim().replace(/[!?;:]/g,' ').replace(/\.+(\s|$)/g,' ')+' ';
   if(/ nev[ií]m /.test(t))return['nevim'];
-  if(/ (smazat|smaž) (vše|všechno) | znovu /.test(t))return['clr'];
-  if(/ (smazat|smaž) /.test(t))return['del'];
+  // „smazat“ smaže celý výsledek
+  if(/ (smazat|smaž|znovu) /.test(t))return['clr'];
   if(/ (start|ano) /.test(t))return['start'];
   t=des?t.replace(/ (čárka|celá|celých) /g,' , ').replace(/(\d)\.(\d)/g,'$1,$2'):t.replace(/(\d)[.,](?=\d)/g,'$1');
   const w=t.replace(/,/g,des?' , ':' ').split(/[\s\u00a0-]+/).filter(Boolean),out=[];
