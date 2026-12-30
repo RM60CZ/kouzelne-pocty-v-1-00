@@ -612,7 +612,7 @@ function press(k){
 }
 
 // ===== OVLÁDÁNÍ HLASEM: výsledek se diktuje po číslicích =====
-const CISLA={nula:'0',nulu:'0',jedna:'1','jednu':'1','jeden':'1','jednička':'1',dva:'2','dvě':'2',dvojka:'2','tři':'3','trojka':'3','čtyři':'4','čtyřka':'4','pět':'5','pětka':'5','šest':'6','šestka':'6',sedm:'7',sedum:'7',sedmička:'7',sedmicka:'7',osm:'8',osum:'8',osmička:'8','devět':'9','devítka':'9',dvojnula:'00',trojnula:'000'};
+const CISLA={nula:'0',nulu:'0',jedna:'1','jednu':'1','jeden':'1','jednička':'1',dva:'2','dvě':'2',dvojka:'2','tři':'3','trojka':'3','čtyři':'4','čtyřka':'4','pět':'5','pětka':'5','šest':'6','šestka':'6',sedm:'7',sedum:'7',sedmička:'7',sedmicka:'7',osm:'8',osum:'8',osmička:'8','devět':'9','devítka':'9',dvojnula:'00',trojnula:'000',dvoj:'00',troj:'000'};
 // z rozpoznané věty udělá povely pro hru; cokoli neznámého (sto, tisíc, milion…) zahodí celou větu, aby se nezapsalo špatné číslo
 function hlasPovely(text,des){
   let t=' '+String(text).toLowerCase().trim().replace(/[!?;:]/g,' ').replace(/\.+(\s|$)/g,' ')+' ';
@@ -624,6 +624,8 @@ function hlasPovely(text,des){
   // „start“ platí jen řečeno samotné, aby hru nespustilo povídání
   if(/^ start $/.test(t))return['start'];
   t=des?t.replace(/ (čárka|celá|celých) /g,' , ').replace(/(\d)\.(\d)/g,'$1,$2'):t.replace(/(\d)[.,](?=\d)/g,'$1');
+  // „dvoj nula“ rozdělené na dvě slova je pořád jen „dvojnula“
+  t=t.replace(/ (dvoj|troj) nul[ay](?= )/g,' $1');
   const w=t.replace(/,/g,des?' , ':' ').split(/[\s\u00a0-]+/).filter(Boolean),out=[];
   for(let i=0;i<w.length;i++){
     const x=w[i],d=/^\d+$/.test(x)?x:CISLA[x],dalsi=w[i+1]||'';
@@ -863,7 +865,7 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
 <li>Když se spleteš, bručoun hodí kouli na šaška. Výsledek oprav a zkus to znovu.</li>
 <li><b>Půlík</b> dělí i se zbytkem. V nastavení se volí 0–4 desetinná místa: výsledek se spočítá jen na tolik míst a dál se nepočítá, nic se nezaokrouhluje (2 : 3 na 2 místa = 0,66). Při 0 místech se píše jen celá část (17 : 5 = 3). Od 1 místa je na klávesnici desetinná čárka.</li>
 <li>Do výsledku se dá klepnout a opravit jen část: <b>⌫</b> smaže číslici před kurzorem, <b>C</b> smaže celý výsledek.</li>
-<li><b>Hlas:</b> výsledek se dá i nadiktovat. Klikni nahoře na <b>Hlas</b> a povol mikrofon; tlačítko zmodrá. Dokud koulovačka neběží, je na něm <b>připraven</b> a můžeš si povídat; po startu je na něm <b>zapnuto</b> a hra píše číslice. Druhým kliknutím se vypne.<ul><li><b>start</b> – začne koulovačka (řekni jen to jedno slovo)</li><li>číslice po jedné, třeba <b>dva, sedm, šest</b>; víc nul i jako <b>tři nuly</b></li><li><b>zpět</b> – smaže jednu číslici vlevo od kurzoru</li><li><b>smazat</b> – smaže celý výsledek</li><li><b>nevím</b> – totéž co tlačítko NEVÍM</li></ul>Hlas funguje nejlépe v Chromu a Edge.</li>
+<li><b>Hlas:</b> výsledek se dá i nadiktovat. Klikni nahoře na <b>Hlas</b> a povol mikrofon; tlačítko zmodrá. Dokud koulovačka neběží, je na něm <b>připraven</b> a můžeš si povídat; po startu je na něm <b>zapnuto</b> a hra píše číslice. Druhým kliknutím se vypne.<ul><li><b>start</b> – začne koulovačka (řekni jen to jedno slovo)</li><li>číslice po jedné, třeba <b>dva, sedm, šest</b>; víc nul i jako <b>tři nuly</b>, <b>dvoj</b> nebo <b>dvojnula</b> (00), <b>troj</b> nebo <b>trojnula</b> (000)</li><li><b>zpět</b> – smaže jednu číslici vlevo od kurzoru</li><li><b>smazat</b> – smaže celý výsledek</li><li><b>nevím</b> – totéž co tlačítko NEVÍM</li></ul>Hlas funguje nejlépe v Chromu a Edge.</li>
 <li>Tlačítko <b>NEVÍM</b> ukáže výsledek, ale šašek přijde o život a příklad se počítá jako chyba.</li>
 <li>Za každý příklad spočítaný napoprvé dostaneš <b>hvězdičku</b>: při 15 příkladech zlatou ${hz(15)}, při 10 stříbrnou ${hz(10)} a při 5 jen obrys ${hz(5)}. Výsledky se pro každý počet vedou zvlášť.</li>
 <li><b>Životy šaška:</b> při 5 příkladech má 3, při 10 má 6 a při 15 má 8. Když o všechny přijde, vzdá se.</li>
