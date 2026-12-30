@@ -618,7 +618,9 @@ function hlasPovely(text,des){
   let t=' '+String(text).toLowerCase().trim().replace(/[!?;:]/g,' ').replace(/\.+(\s|$)/g,' ')+' ';
   if(/ nev[ií]m /.test(t))return['nevim'];
   // „zpět“ smaže číslici vlevo od kurzoru
-  if(/ (zpět|zpátky) /.test(t))return['del'];
+  // prohlížeč víc „zpět“ za sebou často pošle jako jednu větu: maže se tolikrát, kolikrát zaznělo
+  const zpet=t.split(/[\s,]+/).filter(x=>/^(zpět|zpátky|spět)$/.test(x)).length;
+  if(zpet)return Array(zpet).fill('del');
   // „smazat“ smaže celý výsledek
   if(/ (smazat|smaž|znovu) /.test(t))return['clr'];
   // „start“ platí jen řečeno samotné, aby hru nespustilo povídání
@@ -654,7 +656,7 @@ function hlasPovely(text,des){
     if(!S.started){return}
     // nuly na začátku čísla se nepíšou (mimo výsledek, který nulou opravdu začíná: 0 nebo 0,66)
     if((S.red||!S.ans)&&String(S.q.res)[0]!=='0'){while(k[0]==='0')k.shift();if(!k.length)return}
-    if(/^[\d,]$/.test(k[0])&&!S.red){const zbyva=String(S.q.res).replace(',','').length-S.ans.replace(',','').length,n=k.filter(x=>x!==',').length;
+    if(/^[\d,]$/.test(k[0])&&!S.red){const zbyva=String(S.q.res).replace(',','').length-S.ans.replace(',','').length,n=k.filter(x=>/^\d$/.test(x)).length;
       if(n>zbyva)return}
     k.forEach(press)}
   function poslouchej(){
