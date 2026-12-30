@@ -240,6 +240,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 @media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.play .panel:last-child{order:-1}.bar{width:46%}.bar b{font-size:13px}.arena{height:clamp(190px,52vw,300px)}.intro{top:18%;gap:8px;width:min(52%,320px)}.yes{min-height:40px}}
 @media(max-width:420px){.seg button{padding:8px 9px;font-size:14px}.key{min-height:52px}}
 .top #micb[hidden],.heard[hidden]{display:none}.top #micb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;min-height:48px;min-width:92px;padding:2px 12px;font-size:16px}#micb small{font-size:12px}
+#micb.ceka small{animation:ceka 1.6s ease-in-out infinite}@keyframes ceka{50%{opacity:.25}}
 .top #micb[aria-pressed=false]{background:transparent}
 .top #micb[aria-pressed=true],.top #micb[aria-pressed=true]:hover{background:var(--blue);border-color:var(--blue);color:#fff}.heard{margin:4px 0;font-weight:800;color:var(--muted)}
 </style>
@@ -620,7 +621,8 @@ function hlasPovely(text,des){
   if(/ (zpět|zpátky) /.test(t))return['del'];
   // „smazat“ smaže celý výsledek
   if(/ (smazat|smaž|znovu) /.test(t))return['clr'];
-  if(/ (start|ano) /.test(t))return['start'];
+  // „start“ platí jen řečeno samotné, aby hru nespustilo povídání
+  if(/^ start $/.test(t))return['start'];
   t=des?t.replace(/ (čárka|celá|celých) /g,' , ').replace(/(\d)\.(\d)/g,'$1,$2'):t.replace(/(\d)[.,](?=\d)/g,'$1');
   const w=t.replace(/,/g,des?' , ':' ').split(/[\s\u00a0-]+/).filter(Boolean),out=[];
   for(let i=0;i<w.length;i++){
@@ -636,7 +638,10 @@ function hlasPovely(text,des){
   let on=false,rec=null;
   // pod zadáním se píše jen porucha mikrofonu; co hra slyšela se neukazuje
   const rekni=t=>{$('heard').hidden=!t;$('heard').textContent=t};
-  const stav=()=>{b.setAttribute('aria-pressed',String(on));b.innerHTML='<span>🎤 Hlas</span><small>'+(on?'zapnuto':'vypnuto')+'</small>'};
+  // vypnuto / připraven (čeká na start, číslice se nepíšou) / zapnuto (běží koulovačka)
+  let popis='';
+  const stav=()=>{const t=!on?'vypnuto':S&&S.started&&!S.done?'zapnuto':'připraven';b.setAttribute('aria-pressed',String(on));b.classList.toggle('ceka',t==='připraven');if(t!==popis){popis=t;b.innerHTML='<span>🎤 Hlas</span><small>'+t+'</small>'}};
+  setInterval(stav,300);
   function vypni(t){on=false;stav();if(rec){rec.onend=null;rec.abort();rec=null}rekni(t||'')}
   function slysim(text){
     if($('gate').classList.contains('on')||$('modal').classList.contains('on'))return;
@@ -858,7 +863,7 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
 <li>Když se spleteš, bručoun hodí kouli na šaška. Výsledek oprav a zkus to znovu.</li>
 <li><b>Půlík</b> dělí i se zbytkem. V nastavení se volí 0–4 desetinná místa: výsledek se spočítá jen na tolik míst a dál se nepočítá, nic se nezaokrouhluje (2 : 3 na 2 místa = 0,66). Při 0 místech se píše jen celá část (17 : 5 = 3). Od 1 místa je na klávesnici desetinná čárka.</li>
 <li>Do výsledku se dá klepnout a opravit jen část: <b>⌫</b> smaže číslici před kurzorem, <b>C</b> smaže celý výsledek.</li>
-<li><b>Hlas:</b> výsledek se dá i nadiktovat. Klikni nahoře na <b>Hlas</b> a povol mikrofon; když je tlačítko modré a je na něm <b>zapnuto</b>, hra poslouchá. Druhým kliknutím se vypne.<ul><li><b>start</b> – začne koulovačka</li><li>číslice po jedné, třeba <b>dva, sedm, šest</b>; víc nul i jako <b>tři nuly</b></li><li><b>zpět</b> – smaže jednu číslici vlevo od kurzoru</li><li><b>smazat</b> – smaže celý výsledek</li><li><b>nevím</b> – totéž co tlačítko NEVÍM</li></ul>Hlas funguje nejlépe v Chromu a Edge.</li>
+<li><b>Hlas:</b> výsledek se dá i nadiktovat. Klikni nahoře na <b>Hlas</b> a povol mikrofon; tlačítko zmodrá. Dokud koulovačka neběží, je na něm <b>připraven</b> a můžeš si povídat; po startu je na něm <b>zapnuto</b> a hra píše číslice. Druhým kliknutím se vypne.<ul><li><b>start</b> – začne koulovačka (řekni jen to jedno slovo)</li><li>číslice po jedné, třeba <b>dva, sedm, šest</b>; víc nul i jako <b>tři nuly</b></li><li><b>zpět</b> – smaže jednu číslici vlevo od kurzoru</li><li><b>smazat</b> – smaže celý výsledek</li><li><b>nevím</b> – totéž co tlačítko NEVÍM</li></ul>Hlas funguje nejlépe v Chromu a Edge.</li>
 <li>Tlačítko <b>NEVÍM</b> ukáže výsledek, ale šašek přijde o život a příklad se počítá jako chyba.</li>
 <li>Za každý příklad spočítaný napoprvé dostaneš <b>hvězdičku</b>: při 15 příkladech zlatou ${hz(15)}, při 10 stříbrnou ${hz(10)} a při 5 jen obrys ${hz(5)}. Výsledky se pro každý počet vedou zvlášť.</li>
 <li><b>Životy šaška:</b> při 5 příkladech má 3, při 10 má 6 a při 15 má 8. Když o všechny přijde, vzdá se.</li>
