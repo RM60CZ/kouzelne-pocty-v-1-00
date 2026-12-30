@@ -239,7 +239,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 
 @media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.play .panel:last-child{order:-1}.bar{width:46%}.bar b{font-size:13px}.arena{height:clamp(190px,52vw,300px)}.intro{top:18%;gap:8px;width:min(52%,320px)}.yes{min-height:40px}}
 @media(max-width:420px){.seg button{padding:8px 9px;font-size:14px}.key{min-height:52px}}
-.top #micb[hidden],.heard[hidden]{display:none}.top #micb[aria-pressed=true]{background:var(--blue);color:#fff}.heard{margin:4px 0;font-weight:800;color:var(--muted)}
+.top #micb[hidden],.heard[hidden]{display:none}.top #micb[aria-pressed=true],.top #micb[aria-pressed=true]:hover{background:var(--green);border-color:var(--green);color:#fff}.heard{margin:4px 0;font-weight:800;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -249,7 +249,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
     <div class="whob trbx"><button class="endb listb trb" id="trb">Trénink předchozích 10 dní</button><button class="endb listb trb" id="trd">Trénink dnes</button></div>
     <button class="endb listb helpb" id="helpb">Jak hrát?</button>
     <button class="endb listb" id="soubojb" hidden title="Přepne na Souboj a hned vytvoří kód hry">Souboj</button>
-    <button class="endb listb" id="micb" type="button" aria-pressed="false" title="Ovládání hlasem. Prohlížeč může zvuk posílat k rozpoznání na servery svého výrobce." hidden>🎤 Hlas</button>
+    <button class="endb listb" id="micb" type="button" aria-pressed="false" title="Ovládání hlasem. Prohlížeč může zvuk posílat k rozpoznání na servery svého výrobce." hidden>🎤 Hlas vypnutý</button>
     <div class="seg themes" id="theme" role="group" aria-label="Vzhled"><button data-t="light" aria-label="Světlý režim" title="Světlý režim">☀️</button><button data-t="dark" aria-label="Tmavý režim" title="Tmavý režim">🌙</button></div>
     <button class="endb vysb" id="vysb">VÝSLEDKY</button>
     <button class="endb" id="endb">NOVÁ HRA</button>
@@ -630,17 +630,19 @@ function hlasPovely(text,des){
 (function(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$('micb');if(!SR)return;
   let on=false,rec=null;
+  // pod zadáním se píše jen porucha mikrofonu; co hra slyšela se neukazuje
   const rekni=t=>{$('heard').hidden=!t;$('heard').textContent=t};
-  function vypni(t){on=false;b.setAttribute('aria-pressed','false');if(rec){rec.onend=null;rec.abort();rec=null}rekni(t||'')}
+  const stav=()=>{b.setAttribute('aria-pressed',String(on));b.textContent=on?'🎤 Hlas zapnutý':'🎤 Hlas vypnutý'};
+  function vypni(t){on=false;stav();if(rec){rec.onend=null;rec.abort();rec=null}rekni(t||'')}
   function slysim(text){
     if($('gate').classList.contains('on')||$('modal').classList.contains('on'))return;
     const k=hlasPovely(text,decOn());
-    if(!k||!k.length){rekni('Slyšel jsem „'+text+'“. Říkejte číslice po jedné.');return}
-    lastAct=Date.now();rekni('Slyšel jsem: '+text);
+    if(!k||!k.length){return}
+    lastAct=Date.now();
     if(k[0]==='start'){begin();return}
-    if(!S.started){rekni('Nejdřív řekněte „start“.');return}
+    if(!S.started){return}
     if(/^[\d,]$/.test(k[0])&&!S.red){const zbyva=String(S.q.res).replace(',','').length-S.ans.replace(',','').length,n=k.filter(x=>x!==',').length;
-      if(n>zbyva){rekni('Slyšel jsem „'+text+'“, to je moc číslic. Nic jsem nezapsal.');return}}
+      if(n>zbyva)return}
     k.forEach(press)}
   function poslouchej(){
     rec=new SR();rec.lang='cs-CZ';rec.continuous=true;rec.interimResults=false;
@@ -650,7 +652,7 @@ function hlasPovely(text,des){
     rec.onend=()=>{if(on)setTimeout(()=>{if(on)poslouchej()},300)};
     rec.start()}
   b.hidden=false;
-  b.onclick=()=>{b.blur();if(on){vypni();return}on=true;b.setAttribute('aria-pressed','true');rekni('Poslouchám. Řekněte „start“, číslice, „smazat“ nebo „nevím“.');poslouchej()};
+  b.onclick=()=>{b.blur();if(on){vypni();return}on=true;stav();rekni('');poslouchej()};
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)vypni()});
 })();
 $('pad').innerHTML=['1','2','3','4','5','6','7','8','9','clr','0','pair','nevim'].map(k=>k==='nevim'?'<button class="key nevim" data-k="nevim">NEVÍM</button>':k==='pair'?'<div class="kpair"><button class="key" data-k="," aria-label="Desetinná čárka">,</button><button class="key del" data-k="del" aria-label="Smazat číslici před kurzorem">⌫</button></div>':`<button class="key" data-k="${k}" aria-label="${k==='clr'?'Smazat celý výsledek a počítat znovu':k}">${k==='clr'?'C':k}</button>`).join('');
