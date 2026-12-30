@@ -1181,7 +1181,7 @@ function needWho(){if(!DEV.parent)scrFirst();else if(!DEV.kids.length)parentAsk(
 function gateHome(){PM=false;G={};$('modal').classList.remove('on');
   if(CUR&&kidById(CUR)){gOff();start();return}
   CUR=null;TRN=null;whoUpd();gOff();applyTheme();start();needWho()}
-function login(id){CUR=id;TRN=null;trDirty=false;PEND={};lastAct=Date.now();whoUpd();applyTheme();gOff();if(window.kpCela)kpCela();start()}
+function login(id){CUR=id;TRN=null;trDirty=false;PEND={};lastAct=Date.now();whoUpd();applyTheme();gOff();start()}
 // odhlášení: rozehraná sada se zahodí a nikam se nezapíše; pak hned výběr „Zadejte PIN“
 function logout(){if(!CUR)return;if(busy){setTimeout(logout,400);return}
   $('modal').classList.remove('on');trainFlush();PEND={};if(S)S.started=false;CUR=null;TRN=null;whoUpd();applyTheme();gOff();start();needWho()}
@@ -1196,13 +1196,6 @@ function gateInit(){loadDev();try{localStorage.removeItem('kn-stars3')}catch(e){
   whoUpd();gOff();applyTheme();start();needWho()}
 flowers();gateInit();
 }
-</script>
-<script>
-/* Celá obrazovka: při hraní není vidět adresa prohlížeče. Prohlížeč to dovolí až po kliknutí nebo klávese, proto se zapíná při každém dotyku, když zrovna není zapnutá.
-   Při přihlašování (PIN, kódy, rodičovský režim) se nepřepíná: přepnutí by spolklo první číslici PINu. Zapne se hned po přihlášení dítěte (login) a pak při dotyku ve hře. */
-(function(){var d=document,e=d.documentElement;
-function cela(){var g=d.getElementById('gate');if(g&&g.classList.contains('on'))return;if(d.fullscreenElement||d.webkitFullscreenElement)return;var r=e.requestFullscreen||e.webkitRequestFullscreen;if(!r)return;try{var p=r.call(e,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){})}catch(_){}}
-window.kpCela=cela;d.addEventListener('pointerdown',cela,true);d.addEventListener('keydown',function(ev){if(ev.key!=='Escape')cela()},true);})();
 </script>
 </body>
 </html>
