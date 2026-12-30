@@ -617,11 +617,8 @@ const CISLA={nula:'0',nulu:'0',jedna:'1','jednu':'1','jeden':'1','jednička':'1'
 function hlasPovely(text,des){
   let t=' '+String(text).toLowerCase().trim().replace(/[!?;:]/g,' ').replace(/\.+(\s|$)/g,' ')+' ';
   if(/ nev[ií]m /.test(t))return['nevim'];
-  // „zpět“ smaže číslici vlevo od kurzoru
-  // prohlížeč víc „zpět“ za sebou často pošle jako jednu větu: maže se tolikrát, kolikrát zaznělo
-  const zpet=t.split(/[\s,]+/).filter(x=>/^(zpět|zpátky|spět)$/.test(x)).length;
-  // „smazat“ smaže celý výsledek
-  if(/ (smazat|smaž|znovu) /.test(t))return['clr'];
+  // „zpět“ smaže číslici vlevo od kurzoru, „smazat“ celý výsledek; víc povelů v jedné větě se provede po řadě
+  const cmd=povely(t);
   // „start“ platí jen řečeno samotné, aby hru nespustilo povídání
   if(/^ start $/.test(t))return['start'];
   t=des?t.replace(/ (čárka|celá|celých) /g,' , ').replace(/(\d)\.(\d)/g,'$1,$2'):t.replace(/(\d)[.,](?=\d)/g,'$1');
@@ -633,12 +630,13 @@ function hlasPovely(text,des){
     const x=w[i],d=/^\d+$/.test(x)?x:CISLA[x],dalsi=w[i+1]||'';
     // „dvě nuly“, „3 nuly“: tolik nul za sebou
     if(/^(zpět|zpátky|spět)$/.test(x))out.push('del');
+    else if(/^(smazat|smaž|znovu)$/.test(x)){out.push('clr');if(/^(vše|všechno)$/.test(dalsi))i++}
     else if(d&&d.length===1&&+d>1&&/^(nuly|nul)$/.test(dalsi)){out.push(...'0'.repeat(+d));i++}
     else if(d)out.push(...d);
     else if(x===','&&des)out.push(',');
-    else return zpet?Array(zpet).fill('del'):null}
+    else return cmd.length?cmd:null}
   return out}
-const pocetZpet=t=>t.toLowerCase().split(/[^a-zá-ž]+/).filter(x=>/^(zpět|zpátky|spět)$/.test(x)).length;
+const povely=t=>t.toLowerCase().split(/[^a-zá-ž]+/).map(x=>/^(zpět|zpátky|spět)$/.test(x)?'del':/^(smazat|smaž|znovu)$/.test(x)?'clr':null).filter(Boolean);
 (function(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$('micb');if(!SR)return;
   let on=false,rec=null;
@@ -649,18 +647,20 @@ const pocetZpet=t=>t.toLowerCase().split(/[^a-zá-ž]+/).filter(x=>/^(zpět|zpá
   const stav=()=>{const t=!on?'vypnuto':S&&S.started&&!S.done?'zapnuto':'připraven';b.setAttribute('aria-pressed',String(on));b.classList.toggle('ceka',t==='připraven');if(t!==popis){popis=t;b.innerHTML='<span>🎤 Hlas</span><small>'+t+'</small>'}};
   setInterval(stav,300);
   function vypni(t){on=false;stav();if(rec){rec.onend=null;rec.abort();rec=null}rekni(t||'')}
-  // zaklad = první ještě neuzavřený úsek řeči, hotovo = kolik „zpět“ z něj už je provedeno
+  // zaklad = první ještě neuzavřený úsek řeči, hotovo = kolik povelů „zpět“ a „smazat“ z něj už je provedeno
   let zaklad=0,hotovo=0;
   function vysledky(e){
     let j=zaklad;
-    for(;j<e.results.length&&e.results[j].isFinal;j++){const t=e.results[j][0].transcript.trim(),uz=Math.min(pocetZpet(t),hotovo);hotovo-=uz;slysim(t,uz)}
+    for(;j<e.results.length&&e.results[j].isFinal;j++){const t=e.results[j][0].transcript.trim(),uz=Math.min(povely(t).length,hotovo);hotovo-=uz;slysim(t,uz)}
     zaklad=j;
     let zbytek='';for(;j<e.results.length;j++)zbytek+=' '+e.results[j][0].transcript;
-    const z=pocetZpet(zbytek);if(z>hotovo){const n=z-hotovo;hotovo=z;slysim(Array(n).fill('zpět').join(' '),0)}}
+    const c=povely(zbytek);if(c.length>hotovo){const n=c.slice(hotovo);hotovo=c.length;slysim(n.map(x=>x==='del'?'zpět':'smazat').join(' '),0)}}
+  // povel řečený, zatímco letí koule, se neztratí: počká, až hra zase reaguje
+  function proved(x,pokus){if(busy&&(x==='del'||x==='clr')&&!(pokus>40)){setTimeout(()=>proved(x,(pokus||0)+1),150);return}press(x)}
   function slysim(text,uz){
     if($('gate').classList.contains('on')||$('modal').classList.contains('on'))return;
     let k=hlasPovely(text,decOn());
-    if(k)k=k.filter(x=>x!=='del'||uz--<=0);
+    if(k)k=k.filter(x=>x!=='del'&&x!=='clr'||uz--<=0);
     if(!k||!k.length){return}
     lastAct=Date.now();
     if(k[0]==='start'){begin();return}
@@ -669,7 +669,7 @@ const pocetZpet=t=>t.toLowerCase().split(/[^a-zá-ž]+/).filter(x=>/^(zpět|zpá
     if((S.red||!S.ans)&&String(S.q.res)[0]!=='0'){while(k[0]==='0')k.shift();if(!k.length)return}
     if(/^[\d,]$/.test(k[0])&&!S.red){const zbyva=String(S.q.res).replace(',','').length-S.ans.replace(',','').length,n=k.filter(x=>/^\d$/.test(x)).length;
       if(n>zbyva)return}
-    k.forEach(press)}
+    k.forEach(x=>proved(x))}
   function poslouchej(){
     rec=new SR();rec.lang='cs-CZ';rec.continuous=true;rec.interimResults=true;zaklad=hotovo=0;
     rec.onresult=vysledky;
