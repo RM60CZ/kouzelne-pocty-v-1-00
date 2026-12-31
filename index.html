@@ -244,6 +244,8 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .top #jazykb[hidden]{display:none}.top #jazykb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;min-height:48px;min-width:52px;padding:2px 10px;font-size:16px;font-weight:800;background:transparent}
 /* Souboj nahoře a CZ/SK pod ním, hned vedle sloupce 10 dní zpět / Dnes */
 .top .sjbx #soubojb,.top .sjbx #jazykb{width:100%;min-width:72px;min-height:30px;margin:0;font-size:12px;line-height:normal;padding:0 8px}
+/* Výsledky nad Novou hrou, jméno s Odhlásit úplně vpravo – lišta se vejde do jednoho řádku */
+.top .vnbx .endb{margin:0;min-height:30px}.top .whob:not(.trbx){margin-left:auto;min-width:80px}.top .who{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top #micb:disabled{opacity:.6;cursor:default}
 .top #micb[aria-pressed=false]{background:transparent}
 .top #micb[aria-pressed=true],.top #micb[aria-pressed=true]:hover{background:var(--blue);border-color:var(--blue);color:#fff}.heard{margin:4px 0;font-weight:800;color:var(--muted)}
@@ -258,8 +260,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
     <button class="endb listb" id="micb" type="button" aria-pressed="false" title="Ovládání hlasem. Prohlížeč může zvuk posílat k rozpoznání na servery svého výrobce." hidden><span>🎤 Hlas</span><small>vypnuto</small></button>
     <button class="endb listb helpb" id="helpb">Jak hrát?</button>
     <div class="seg themes" id="theme" role="group" aria-label="Vzhled"><button data-t="light" aria-label="Světlý režim" title="Světlý režim">☀️</button><button data-t="dark" aria-label="Tmavý režim" title="Tmavý režim">🌙</button></div>
-    <button class="endb vysb" id="vysb">VÝSLEDKY</button>
-    <button class="endb" id="endb">NOVÁ HRA</button>
+    <div class="whob trbx vnbx"><button class="endb vysb" id="vysb">VÝSLEDKY</button><button class="endb" id="endb">NOVÁ HRA</button></div>
     <div class="whob"><span class="who" id="who"></span><button class="endb outb" id="outb">Odhlásit</button><button class="endb outb inb" id="inb">Přihlásit</button></div>
   </div>
 
