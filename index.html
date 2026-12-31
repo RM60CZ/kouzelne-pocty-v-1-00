@@ -242,6 +242,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .top #micb[hidden],.heard[hidden]{display:none}.top #micb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;min-height:48px;min-width:92px;padding:2px 12px;font-size:16px}#micb small{font-size:12px}
 #micb.ceka small{animation:ceka 1.6s ease-in-out infinite}@keyframes ceka{50%{opacity:.25}}
 .top #jazykb[hidden]{display:none}.top #jazykb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;min-height:48px;min-width:52px;padding:2px 10px;font-size:16px;font-weight:800;background:transparent}
+.top #micb:disabled{opacity:.6;cursor:default}
 .top #micb[aria-pressed=false]{background:transparent}
 .top #micb[aria-pressed=true],.top #micb[aria-pressed=true]:hover{background:var(--blue);border-color:var(--blue);color:#fff}.heard{margin:4px 0;font-weight:800;color:var(--muted)}
 </style>
@@ -650,9 +651,12 @@ const povely=(t,sk)=>{const J=sk?RECI.sk:RECI.cs;return t.toLowerCase().split(/[
   const rekni=t=>{$('heard').hidden=!t;$('heard').textContent=t};
   // vypnuto / připraven (čeká na start, číslice se nepíšou) / zapnuto (běží koulovačka)
   let popis='';
-  const stav=()=>{const t=!on?'vypnuto':S&&S.started&&!S.done?'zapnuto':'připraven';b.setAttribute('aria-pressed',String(on));b.classList.toggle('ceka',t==='připraven');if(t!==popis){popis=t;b.innerHTML='<span>🎤 Hlas</span><small>'+t+'</small>'}};
+  // po startu se hlas zapnout ani vypnout nedá (jen po poruše mikrofonu jde zkusit zapnout znovu)
+  let porucha=false;
+  const zamek=()=>!!(S&&S.started&&!S.done)&&!porucha;
+  const stav=()=>{b.disabled=zamek();const t=!on?'vypnuto':S&&S.started&&!S.done?'zapnuto':'připraven';b.setAttribute('aria-pressed',String(on));b.classList.toggle('ceka',t==='připraven');if(t!==popis){popis=t;b.innerHTML='<span>🎤 Hlas</span><small>'+t+'</small>'}};
   setInterval(stav,300);
-  function vypni(t){on=false;stav();if(rec){rec.onend=null;rec.abort();rec=null}rekni(t||'')}
+  function vypni(t){porucha=!!t;on=false;stav();if(rec){rec.onend=null;rec.abort();rec=null}rekni(t||'')}
   // zaklad = první ještě neuzavřený úsek řeči, hotovo = kolik povelů „zpět“ a „smazat“ z něj už je provedeno
   let zaklad=0,hotovo=0,ceka=0,videno=0;
   // řeč rozpoznávání: čeština nebo slovenština; volba se pamatuje a platí v Počtech i v Souboji
@@ -698,12 +702,13 @@ const povely=(t,sk)=>{const J=sk?RECI.sk:RECI.cs;return t.toLowerCase().split(/[
     rec.onresult=vysledky;
     rec.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted')vypni(e.error==='not-allowed'?'Mikrofon není povolený.':'Rozpoznávání řeči teď nefunguje.')};
     // prohlížeč poslouchání po chvíli sám ukončí, proto se spouští znovu
-    rec.onend=()=>{if(on)setTimeout(()=>{if(on)poslouchej()},300)};
+    rec.onend=()=>{if(on)setTimeout(()=>{if(on&&!document.hidden)poslouchej()},300)};
     rec.start()}
   b.hidden=false;jb.hidden=false;
   jb.onclick=()=>{jb.blur();jazyk=jazyk==='cs-CZ'?'sk-SK':'cs-CZ';try{localStorage.setItem('hlasJazyk',jazyk)}catch(_){}popisJazyka();if(on&&rec){rec.onend=null;rec.abort();poslouchej()}};
-  b.onclick=()=>{b.blur();if(on){vypni();return}on=true;stav();rekni('');poslouchej()};
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)vypni()});
+  b.onclick=()=>{b.blur();if(zamek())return;porucha=false;if(on){vypni();return}on=true;stav();rekni('');poslouchej()};
+  // jiná karta: mimo počítání se hlas vypne; během počítání se jen přestane poslouchat a po návratu pokračuje
+  document.addEventListener('visibilitychange',()=>{if(!on)return;if(document.hidden){if(!zamek()){vypni();return}if(rec){rec.onend=null;rec.abort();rec=null}}else if(!rec)poslouchej()});
 })();
 $('pad').innerHTML=['1','2','3','4','5','6','7','8','9','clr','0','pair','nevim'].map(k=>k==='nevim'?'<button class="key nevim" data-k="nevim">NEVÍM</button>':k==='pair'?'<div class="kpair"><button class="key" data-k="," aria-label="Desetinná čárka">,</button><button class="key del" data-k="del" aria-label="Smazat číslici před kurzorem">⌫</button></div>':`<button class="key" data-k="${k}" aria-label="${k==='clr'?'Smazat celý výsledek a počítat znovu':k}">${k==='clr'?'C':k}</button>`).join('');
 $('pad').innerHTML=['1','2','3','4','5','6','7','8','9','clr','0','pair','vzdat','nevim'].map(k=>k==='nevim'?'<button class="key nevim" data-k="nevim">NEVÍM</button>':k==='vzdat'?'<button class="key vzdat" data-k="vzdat" aria-label="Vzdávám hru">VZDÁVÁM<br>HRU</button>':k==='pair'?'<div class="kpair"><button class="key" data-k="," aria-label="Desetinná čárka">,</button><button class="key del" data-k="del" aria-label="Smazat číslici před kurzorem">⌫</button></div>':`<button class="key" data-k="${k}" aria-label="${k==='clr'?'Smazat celý výsledek a počítat znovu':k}">${k==='clr'?'C':k}</button>`).join('');
@@ -904,7 +909,7 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
 <li>Když se spleteš, bručoun hodí kouli na šaška. Výsledek oprav a zkus to znovu.</li>
 <li><b>Půlík</b> dělí i se zbytkem. V nastavení se volí 0–4 desetinná místa: výsledek se spočítá jen na tolik míst a dál se nepočítá, nic se nezaokrouhluje (2 : 3 na 2 místa = 0,66). Při 0 místech se píše jen celá část (17 : 5 = 3). Od 1 místa je na klávesnici desetinná čárka.</li>
 <li>Do výsledku se dá klepnout a opravit jen část: <b>⌫</b> smaže číslici před kurzorem, <b>C</b> smaže celý výsledek.</li>
-<li><b>Hlas:</b> výsledek se dá i nadiktovat. Klikni nahoře na <b>Hlas</b> a povol mikrofon; tlačítko zmodrá. Dokud koulovačka neběží, je na něm <b>připraven</b> a můžeš si povídat; po startu je na něm <b>zapnuto</b> a hra píše číslice. Druhým kliknutím se vypne.<ul><li><b>start</b> – začne koulovačka (řekni jen to jedno slovo)</li><li>číslice říkej po jedné, třeba <b>dva, sedm, šest</b>; víc nul i jako <b>tři nuly</b>, <b>dvoj</b> nebo <b>dvojnula</b> (00), <b>troj</b> nebo <b>trojnula</b> (000)</li><li>ostatní slova hra přeskočí, takže můžeš říkat i řády (<b>358 milionů</b> zapíše 358); všechny číslice ale musíš vyslovit, i nuly</li><li>nuly na úplném začátku čísla se nezapisují</li><li>u dělení s desetinným číslem řekni <b>čárka</b>, <b>celá</b>, <b>celé</b> nebo <b>celých</b></li><li><b>vrať</b> – smaže jednu číslici vlevo od kurzoru, pokaždé když ho řekneš</li><li><b>smazat</b> – smaže celý výsledek, i ten červený a špatný</li><li><b>nevím</b> – totéž co tlačítko NEVÍM</li><li><b>CZ / SK</b> – tlačítko vedle: jestli hra poslouchá česky, nebo slovensky. Poprvé je CZ a volba se pamatuje. Mění se jen to, co hra poslouchá, texty zůstávají česky</li><li>po přepnutí na <b>SK</b> platí jen slovenská slova: <b>štyri, päť, čiarka</b> (nebo <b>celá, celé, celých</b>)<b>, vráť, zmazať, neviem</b>, <b>štart</b></li></ul>Hlas funguje nejlépe v Chromu a Edge.</li>
+<li><b>Hlas:</b> výsledek se dá i nadiktovat. Klikni nahoře na <b>Hlas</b> a povol mikrofon; tlačítko zmodrá. Dokud koulovačka neběží, je na něm <b>připraven</b> a můžeš si povídat; po startu je na něm <b>zapnuto</b> a hra píše číslice. Druhým kliknutím se vypne. Zapnout nebo vypnout jde jen před startem: během počítání je tlačítko zamčené a platí to, co bylo nastavené.<ul><li><b>start</b> – začne koulovačka (řekni jen to jedno slovo)</li><li>číslice říkej po jedné, třeba <b>dva, sedm, šest</b>; víc nul i jako <b>tři nuly</b>, <b>dvoj</b> nebo <b>dvojnula</b> (00), <b>troj</b> nebo <b>trojnula</b> (000)</li><li>ostatní slova hra přeskočí, takže můžeš říkat i řády (<b>358 milionů</b> zapíše 358); všechny číslice ale musíš vyslovit, i nuly</li><li>nuly na úplném začátku čísla se nezapisují</li><li>u dělení s desetinným číslem řekni <b>čárka</b>, <b>celá</b>, <b>celé</b> nebo <b>celých</b></li><li><b>vrať</b> – smaže jednu číslici vlevo od kurzoru, pokaždé když ho řekneš</li><li><b>smazat</b> – smaže celý výsledek, i ten červený a špatný</li><li><b>nevím</b> – totéž co tlačítko NEVÍM</li><li><b>CZ / SK</b> – tlačítko vedle: jestli hra poslouchá česky, nebo slovensky. Poprvé je CZ a volba se pamatuje. Mění se jen to, co hra poslouchá, texty zůstávají česky</li><li>po přepnutí na <b>SK</b> platí jen slovenská slova: <b>štyri, päť, čiarka</b> (nebo <b>celá, celé, celých</b>)<b>, vráť, zmazať, neviem</b>, <b>štart</b></li></ul>Hlas funguje nejlépe v Chromu a Edge.</li>
 <li>Tlačítko <b>NEVÍM</b> ukáže výsledek, ale šašek přijde o život a příklad se počítá jako chyba.</li>
 <li>Za každý příklad spočítaný napoprvé dostaneš <b>hvězdičku</b>: při 15 příkladech zlatou ${hz(15)}, při 10 stříbrnou ${hz(10)} a při 5 jen obrys ${hz(5)}. Výsledky se pro každý počet vedou zvlášť.</li>
 <li><b>Životy šaška:</b> při 5 příkladech má 3, při 10 má 6 a při 15 má 8. Když o všechny přijde, vzdá se.</li>
