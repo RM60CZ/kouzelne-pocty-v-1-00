@@ -658,7 +658,7 @@ const povely=(t,sk)=>{const J=sk?RECI.sk:RECI.cs;return t.toLowerCase().split(/[
   // po startu se hlas zapnout ani vypnout nedá (jen po poruše mikrofonu jde zkusit zapnout znovu)
   let porucha=false;
   const zamek=()=>!!(S&&S.started&&!S.done)&&!porucha;
-  const stav=()=>{b.disabled=zamek();const t=!on?'vypnuto':'zapnuto';b.setAttribute('aria-pressed',String(on));b.classList.toggle('ceka',!on&&!(S&&S.started&&!S.done));if(t!==popis){popis=t;b.innerHTML='<span>HLAS?</span><small>'+t+'</small>'}};
+  const stav=()=>{b.disabled=zamek();const t=!on?'vypnuto':'zapnuto';b.setAttribute('aria-pressed',String(on));b.classList.toggle('ceka',!on&&!(S&&S.started&&!S.done));const n=!!(S&&S.started&&!S.done)?'HLAS':'HLAS?';/* během hry je rozhodnuto, otazník zmizí */if(n+t!==popis){popis=n+t;b.innerHTML='<span>'+n+'</span><small>'+t+'</small>'}};
   setInterval(stav,300);
   function vypni(t){porucha=!!t;on=false;stav();if(rec){rec.onend=null;rec.abort();rec=null}rekni(t||'')}
   // zaklad = první ještě neuzavřený úsek řeči, hotovo = kolik povelů „zpět“ a „smazat“ z něj už je provedeno
