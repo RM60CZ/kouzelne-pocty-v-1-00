@@ -673,7 +673,7 @@ const povely=(t,sk)=>{const J=sk?RECI.sk:RECI.cs;return t.toLowerCase().split(/[
   let porucha=false;
   const zamek=()=>!!(S&&S.started&&!S.done)&&!porucha;
   let zmackl=false;/* po prvním zmáčknutí už neblikat, do nového otevření hry */
-  const stav=()=>{b.disabled=zamek();const t=!on?'vypnuto':'zapnuto';b.setAttribute('aria-pressed',String(on));b.classList.toggle('ceka',!zmackl&&!(!!(S&&S.started&&!S.done)));const n=!!(S&&S.started&&!S.done)?t:t+' ?';/* během hry je rozhodnuto, otazník zmizí */if(n!==popis){popis=n;b.innerHTML='<span>HLAS</span><small>'+n+'</small>'}};
+  const stav=()=>{b.disabled=zamek();const t=!on?'vypnuto':'zapnuto';b.setAttribute('aria-pressed',String(on));b.classList.toggle('ceka',!zmackl&&!(!!(S&&S.started&&!S.done)));const n=zmackl||!!(S&&S.started&&!S.done)?t:t+' ?';/* během hry je rozhodnuto, otazník zmizí */if(n!==popis){popis=n;b.innerHTML='<span>HLAS</span><small>'+n+'</small>'}};
   setInterval(stav,300);
   function vypni(t){porucha=!!t;on=false;stav();if(rec){rec.onend=null;rec.abort();rec=null}rekni(t||'')}
   // zaklad = první ještě neuzavřený úsek řeči, hotovo = kolik povelů „zpět“ a „smazat“ z něj už je provedeno
