@@ -251,7 +251,10 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 /* Výsledky nad Novou hrou; Jak hrát?, vzhled a jméno s Odhlásit drží spolu vpravo – lišta se vejde do jednoho řádku */
 .top .vnbx .endb{margin:0;min-height:30px}
 /* HLAS je velký: horní hrana s Výsledky, spodní s Novou hrou */
-.top #micb{align-self:flex-start;height:63px;min-width:112px;margin:0;font-size:26px;line-height:1.15;padding:0 8px}.top #micb small{font-size:18px;font-weight:800}.top .whob:not(.trbx){margin-left:0;min-width:80px}.top #helpb{margin-left:auto}.top .who{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top #micb{align-self:flex-start;height:63px;min-width:112px;margin:0;font-size:26px;line-height:1.15;padding:0 8px}.top #micb small{font-size:18px;font-weight:800}.top .whob:not(.trbx){margin-left:0;min-width:80px}.top #zalb{margin-left:auto;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;height:63px;align-self:flex-start;line-height:1.3;font-size:12px;font-weight:800;padding:0 8px;border-color:#e08a00;color:#e08a00}
+.top #novb{margin-left:0;font-weight:800;font-size:12px;padding:0 8px;border-color:#e5484d;color:#e5484d}
+.top .blik{animation:ceka 1.6s ease-in-out infinite}.top #zalb:disabled,.top #novb:disabled{opacity:.6;cursor:default}
+#zbox .nove{color:#e5484d}#zbox ul{text-align:left;padding-left:18px}#zbox li{margin:6px 0}.top .who{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top #micb:disabled{opacity:.6;cursor:default}
 .top #micb[aria-pressed=false]{background:transparent;color:#e5484d}
 .top .sjbx #soubojb{text-transform:uppercase;color:#e5484d;border-color:#e5484d;font-weight:800}
@@ -267,6 +270,8 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
     <div class="whob trbx sjbx"><button class="endb listb" id="soubojb" hidden title="Přepne na Souboj a hned vytvoří kód hry">Souboj</button><button class="endb listb" id="jazykb" type="button" title="Jakou řeč hra poslouchá: češtinu, nebo slovenštinu" hidden>CZ</button></div>
     <button class="endb listb" id="micb" type="button" aria-pressed="false" title="Ovládání hlasem. Prohlížeč může zvuk posílat k rozpoznání na servery svého výrobce." hidden><span>HLAS</span><small>vypnuto ?</small></button>
     <div class="whob trbx vnbx"><button class="endb vysb" id="vysb">VÝSLEDKY</button><button class="endb" id="endb">NOVÁ HRA</button></div>
+    <button class="endb listb zalb" id="zalb" type="button"><span>VYTVOŘIT</span><span>ZÁLOHU</span></button>
+    <button class="endb listb novb" id="novb" type="button">NOVINKY</button>
     <button class="endb listb helpb" id="helpb">Jak hrát?</button>
     <div class="seg themes" id="theme" role="group" aria-label="Vzhled"><button data-t="light" aria-label="Světlý režim" title="Světlý režim">☀️</button><button data-t="dark" aria-label="Tmavý režim" title="Tmavý režim">🌙</button></div>
     <div class="whob"><span class="who" id="who"></span><button class="endb outb" id="outb">Odhlásit</button><button class="endb outb inb" id="inb">Přihlásit</button></div>
@@ -908,7 +913,7 @@ function trainReport(){
 $('trb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;trainReport()};
 $('trd').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;todayReport()};
 $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
-  modal(`<h2>Jak hrát?</h2><ol class="help">
+  modal(`<h2>Jak hrát?</h2><p id="zkam" style="font-weight:800"></p><ol class="help">
 <li><b>Přihlášení:</b> po otevření hry zadej v okně <b>Zadejte PIN</b> svůj PIN ze 4 číslic, hra pozná, kdo jsi. PIN ti založí rodič. Jakmile je správně, hned jsi ve hře, nic dalšího nemačkáš. Hra si pamatuje tvoje výsledky i nastavení, jen rozehraný příklad ne. Po hraní klikni na <b>Odhlásit</b>. Po zavření hry se přihlašuješ znovu.</li>
 <li>Když PIN zadáš <b>5× špatně</b>, musíš chvilku (1 minutu) počkat.</li>
 <li><b>Pro rodiče:</b> v okně <b>Zadejte PIN</b> zaškrtněte <b>RK</b> (rodičovský kód). Místo číselné klávesnice se objeví pole, do kterého jde napsat rodičovský kód z písmen, číslic i znaků (aspoň 6). Správný kód hned otevře rodičovský režim. RK je při každém otevření okna vypnuté, zapíná se jen ručně; odškrtnutím se vrátíte k PINu. PIN dítěte je vždy přesně 4 číslice.</li>
@@ -927,7 +932,7 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
 <li><b>Životy šaška:</b> při 5 příkladech má 3, při 10 má 6 a při 15 má 8. Když o všechny přijde, vzdá se.</li>
 <li>Když uprostřed sady přepneš na jiného bručouna nebo hru zavřeš, sada skončí a do výsledků se nezapíše. Stejně tak když šašek přijde o všechny životy a vzdá se. Chyby se ale započítají.</li>
 <li><b>VÝSLEDKY</b> nahoře ukáže tvou poslední hru příklad po příkladu: vždy se správným výsledkem a s tím, jestli byl OK, Oprava (červeně), NEVÍM nebo Nedohráno, a jak dlouho trval. Během hry se stisknout nedá.</li>
-<li><b>Záloha – uložit</b> (dole pod hrou): v Chromu a Edge na počítači napoprvé vyberete složku a pak se uživatelé, výsledky a nastavení ukládají samy, každý den do jednoho souboru. Jinde se soubor stáhne po každém stisku. Po smazání dat prohlížeče je vrátí <b>Obnovit ze zálohy</b>. PINy v souboru čitelné nejsou.<span id="zkam"></span></li><li><b>10 dní zpět</b> ukáže, jak jsi trénoval předchozí dny, bez dneška. Dnešek se tam přidá až po půlnoci. <b>Dnes</b> ukáže jen dnešek. Rekordy jsou v každém okně jen z jeho dnů.</li>
+<li><b>NOVINKY</b> (nahoře) ukážou, co je ve hře nového; dokud je nepřečteš, blikají. <b>VYTVOŘIT ZÁLOHU</b> bliká, dokud se nerozhodneš.</li><li><b>Záloha – uložit</b> (dole pod hrou): v Chromu a Edge na počítači napoprvé vyberete složku a pak se uživatelé, výsledky a nastavení ukládají samy, každý den do jednoho souboru. Jinde se soubor stáhne po každém stisku. Po smazání dat prohlížeče je vrátí <b>Obnovit ze zálohy</b>. PINy v souboru čitelné nejsou.</li><li><b>10 dní zpět</b> ukáže, jak jsi trénoval předchozí dny, bez dneška. Dnešek se tam přidá až po půlnoci. <b>Dnes</b> ukáže jen dnešek. Rekordy jsou v každém okně jen z jeho dnů.</li>
 </ol><button class="btn" id="mHelpOk">Rozumím</button>`,true);
   $('box').classList.add('hlp');$('mHelpOk').onclick=()=>$('modal').classList.remove('on')};
 
@@ -1267,15 +1272,16 @@ function gateInit(){loadDev();try{localStorage.removeItem('kn-stars3')}catch(e){
   whoUpd();gOff();applyTheme();start();needWho()}
 // ===== ZÁLOHA: soubor v počítači se vším, co si hra pamatuje v tomto prohlížeči =====
 // centrální otisky se nezálohují (stahují se ze serveru) a PINy se do souboru nedávají čitelně, zůstane jen jejich otisk
-const zKlic=k=>(/^k[np]-/.test(k)&&!/^k[np]-(central|wipe|zaloha-info|zaloha-slozka)$/.test(k))||k==='hlasJazyk';
+const zKlic=k=>(/^k[np]-/.test(k)&&!/^k[np]-(central|wipe|zaloha-info|zaloha-slozka|zaloha-volba)$/.test(k))||k==='hlasJazyk';
 function zData(){trainFlush();const d={};Object.keys(localStorage).filter(zKlic).forEach(k=>{let v=localStorage.getItem(k);
   if(/^k[np]-dev$/.test(k))try{const j=JSON.parse(v);(j.kids||[]).forEach(x=>delete x.pt);v=JSON.stringify(j)}catch(_){}d[k]=v});return d}
-function zOkno(html,tlacitka){$('zbox')&&$('zbox').remove();const o=document.createElement('div');o.id='zbox';o.innerHTML='<div>'+html+'<p></p></div>';
-  const p=o.firstChild.lastElementChild;tlacitka.concat([['Zavřít']]).forEach(([t,fn],i)=>{const b=document.createElement('button');b.type='button';b.className='gbtn'+(fn?' go':'');b.textContent=t;b.onclick=()=>{o.remove();fn&&fn()};p.appendChild(b)});
+function zOkno(html,tlacitka,zavrit){$('zbox')&&$('zbox').remove();const o=document.createElement('div');o.id='zbox';o.innerHTML='<div>'+html+'<p></p></div>';
+  const p=o.firstChild.lastElementChild;tlacitka.concat([[zavrit||'Zavřít']]).forEach(([t,fn],i)=>{const b=document.createElement('button');b.type='button';b.className='gbtn'+(fn&&!/^Nechci/.test(t)?' go':'');b.textContent=t;b.onclick=()=>{o.remove();fn&&fn()};p.appendChild(b)});
   o.addEventListener('keydown',e=>e.stopPropagation());document.body.appendChild(o);p.firstChild.focus()}
 const zJson=()=>JSON.stringify({zaloha:'kouzelne-pocty',cas:new Date().toISOString(),data:zData()});
 const zDen=n=>{const dv=x=>String(x).padStart(2,'0');return n.getFullYear()+'-'+dv(n.getMonth()+1)+'-'+dv(n.getDate())};
-function zStahni(){const n=new Date(),dv=x=>String(x).padStart(2,'0'),jm='kouzelne-pocty-zaloha-'+zDen(n)+'-'+dv(n.getHours())+dv(n.getMinutes())+'.json';
+const zVolba=v=>{try{localStorage.setItem('kn-zaloha-volba',v)}catch(_){}stavNahore()};
+function zStahni(){zVolba('ano');const n=new Date(),dv=x=>String(x).padStart(2,'0'),jm='kouzelne-pocty-zaloha-'+zDen(n)+'-'+dv(n.getHours())+dv(n.getMinutes())+'.json';
   const u=URL.createObjectURL(new Blob([zJson()],{type:'application/json'})),a=document.createElement('a');
   a.href=u;a.download=jm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
   zOkno('<h2>Záloha uložena</h2><p>Soubor <b>'+jm+'</b> najdete ve složce <b>Stažené soubory</b>.</p>',[])}
@@ -1286,7 +1292,7 @@ const zDB=(mode,fn)=>new Promise((ok,ko)=>{const o=indexedDB.open('kn-zaloha',1)
 const zSlozka=()=>{try{return localStorage.getItem('kn-zaloha-slozka')||''}catch(_){return ''}};
 const zSmi=async ptat=>!!zDir&&((await zDir.queryPermission({mode:'readwrite'}))==='granted'||ptat&&(await zDir.requestPermission({mode:'readwrite'}))==='granted');
 function zStav(){const jm=zSlozka(),e=$('zstav'),h=$('zkam');
-  if(h)h.textContent=jm?' Teď se ukládá sama do složky „'+jm+'“.':'';
+  if(h){h.textContent=jm?'Záloha se ukládá do složky „'+jm+'“.':'';h.hidden=!jm}
   zSmi(false).then(ok=>{e.textContent=!jm||!zDir?'':ok?'Záloha se ukládá sama do složky „'+jm+'“.':'Samočinná záloha čeká na povolení: klikněte na „Záloha – uložit“.'}).catch(()=>{})}
 // bez uživatelů i výsledků se nezapisuje, aby prázdný stav nepřepsal dobrou zálohu
 async function zZapis(vzdy){if(zPise||!await zSmi(false))return false;
@@ -1296,7 +1302,7 @@ async function zZapis(vzdy){if(zPise||!await zSmi(false))return false;
     await w.write(JSON.stringify({zaloha:'kouzelne-pocty',cas:new Date().toISOString(),data:d}));await w.close();zMinule=t;return true}
   catch(_){return false}finally{zPise=false}}
 async function zVyber(){let h;try{h=await showDirectoryPicker({id:'kn-zaloha',mode:'readwrite',startIn:'documents'})}catch(_){return}
-  zDir=h;try{localStorage.setItem('kn-zaloha-slozka',h.name);localStorage.setItem('kn-zaloha-info','1')}catch(_){}
+  zDir=h;zVolba('ano');try{localStorage.setItem('kn-zaloha-slozka',h.name);localStorage.setItem('kn-zaloha-info','1')}catch(_){}
   try{await zDB('readwrite',o=>o.put(h,'dir'))}catch(_){}
   const ok=await zZapis(true);zStav();
   zOkno('<h2>Záloha je zapnutá</h2><p>Od teď se ukládá sama do složky <b>'+esc(h.name)+'</b>.</p>'+(ok?'':'<p>Zatím není co uložit, první soubor vznikne po počítání.</p>'),[])}
@@ -1305,12 +1311,12 @@ async function zUloz(){
   if(!zUmi){let videl=false;try{videl=!!localStorage.getItem('kn-zaloha-info')}catch(_){}
     if(videl)return zStahni();
     return zOkno(zVysvetleni+'<p>Tento prohlížeč neumí ukládat sám. Uloží se soubor do Stažených souborů a po dalším počítání ho uložte znovu. Vrátí ho tlačítko <b>Obnovit ze zálohy</b>.</p>',
-      [['Uložit zálohu',()=>{try{localStorage.setItem('kn-zaloha-info','1')}catch(_){}zStahni()}]])}
+      [['Uložit zálohu',()=>{try{localStorage.setItem('kn-zaloha-info','1')}catch(_){}zStahni()}],['Nechci zálohu',()=>zVolba('ne')]],'Později')}
   if(zDir){let ok=false;try{ok=await zSmi(true)}catch(_){}
     if(ok){const u=await zZapis(true);zStav();
       return zOkno('<h2>'+(u?'Záloha uložena':'Zatím není co uložit')+'</h2><p>Složka <b>'+esc(zDir.name)+'</b>. Dál se ukládá sama.</p>',[['Jiná složka',zVyber]])}}
   zOkno(zVysvetleni+'<p>Vyberte nebo vytvořte složku (třeba <b>Záloha počtů</b>). Od té chvíle se do ní bude ukládat sama a nic dalšího mačkat nemusíte.</p><p>Data vrátí tlačítko <b>Obnovit ze zálohy</b>. Soubor si nechte u sebe.</p>',
-    [['Vybrat složku',zVyber]])}
+    [['Vybrat složku',zVyber],['Nechci zálohu',()=>zVolba('ne')]],'Později')}
 zDB('readonly',o=>o.get('dir')).then(h=>{if(h&&zSlozka()){zDir=h;zStav()}}).catch(()=>{});
 setInterval(()=>{if(zDir)zZapis(false)},5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&zDir)zZapis(false)});
@@ -1326,6 +1332,21 @@ function zObnov(){loadDev();
         try{par.forEach(([k,v])=>localStorage.setItem(k,v))}catch(_){return zOkno('<p>Zálohu se nepodařilo zapsat.</p>',[])}location.reload()}]])};
   i.click()}
 $('zuloz').onclick=zUloz;$('helpb').addEventListener('click',()=>setTimeout(zStav,0));$('zobnov').onclick=zObnov;
+// ===== NOVINKY a horní tlačítko zálohy: blikají, dokud je nepřečte / nerozhodne se; během počítání ne =====
+const NOVINKY_VERZE='2026-12-31';
+const NOVINKY=['<b>HLAS</b> – výsledek můžeš diktovat. Před startem klikni na velké tlačítko HLAS, ať na něm stojí <b>ZAPNUTO</b>, a řekni <b>start</b>. Číslice říkej po jedné, <b>vrať</b> smaže jednu, <b>smazat</b> všechny.',
+  '<b>CZ / SK</b> – hra poslouchá česky, nebo slovensky.',
+  '<b>VYTVOŘIT ZÁLOHU</b> – bez zálohy se po smazání dat prohlížeče všechny výsledky ztratí. Vrátí je <b>Obnovit ze zálohy</b> dole pod hrou.',
+  '<b>Nahoře je nové uspořádání</b> – 10 dní zpět a Dnes, Souboj, Výsledky a Nová hra.'];
+const videne=()=>{try{return localStorage.getItem('kn-novinky')===NOVINKY_VERZE}catch(_){return false}};
+const rozhodnuto=()=>{try{return !!(localStorage.getItem('kn-zaloha-volba')||localStorage.getItem('kn-zaloha-slozka'))}catch(_){return false}};
+function stavNahore(){const hra=!!(S&&S.started&&!S.done),n=$('novb'),z=$('zalb');n.disabled=z.disabled=hra;
+  n.classList.toggle('blik',!hra&&!videne());z.classList.toggle('blik',!hra&&!rozhodnuto());
+  const t=rozhodnuto()?'<span>ZÁLOHA</span><span>VÝSLEDKŮ</span>':'<span>VYTVOŘIT</span><span>ZÁLOHU</span>';if(z.dataset.t!==t){z.dataset.t=t;z.innerHTML=t}}
+$('novb').onclick=()=>{$('novb').blur();const nove=!videne();try{localStorage.setItem('kn-novinky',NOVINKY_VERZE)}catch(_){}stavNahore();
+  zOkno('<h2'+(nove?' class="nove"':'')+'>Novinky</h2><ul'+(nove?' class="nove"':'')+'>'+NOVINKY.map(x=>'<li>'+x+'</li>').join('')+'</ul>',[['Jak hrát?',()=>$('helpb').click()]])};
+$('zalb').onclick=()=>{$('zalb').blur();zUloz()};
+setInterval(stavNahore,300);
 flowers();gateInit();
 }
 </script>
