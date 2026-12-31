@@ -174,7 +174,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 /* čárka jen u Půlíka s desetinnými místy, jinak je ⌫ široké jako 9 */
 .pad:not(.dec) .kpair{grid-template-columns:1fr}.pad:not(.dec) .key[data-k=","]{display:none}
 /* kurzor ve výsledku: klepnutím mezi číslice se dá opravit jen část */
-.ans{cursor:text}.car{display:inline-block;width:0;height:.95em;border-left:3px solid currentColor;margin:0 -1.5px;vertical-align:-.1em;animation:carblink 1s steps(1) infinite}@keyframes carblink{50%{opacity:0}}
+.ans{cursor:text;user-select:none;-webkit-user-select:none;touch-action:none}.ans .vyb{background:var(--blue);color:#fff;border-radius:3px}.car{display:inline-block;width:0;height:.95em;border-left:3px solid currentColor;margin:0 -1.5px;vertical-align:-.1em;animation:carblink 1s steps(1) infinite}@keyframes carblink{50%{opacity:0}}
 
 .key.nevim{grid-column:2/4;font-size:clamp(15px,2.8vh,22px);background:var(--coral);color:#fff;border-color:transparent}
 /* VZDÁVÁM HRU vlevo pod C, NEVÍM široké pod 0 a ⌫; stejně velké, text na dva řádky, aby se vešel */
@@ -328,7 +328,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
       <div class="pad" id="pad"></div>
     </div>
   </div>
-  <p class="note">Stačí napsat výsledek, hra ho zkontroluje sama. Do výsledku se dá klepnout a opravit jen část: ⌫ smaže číslici před kurzorem, C celý výsledek. Na klávesnici: číslice, šipky, Backspace, Esc smaže vše. Výsledky a trénink se ukládají v tomto zařízení, každému hráči zvlášť.</p>
+  <p class="note">Stačí napsat výsledek, hra ho zkontroluje sama. Do výsledku se dá klepnout a opravit jen část, nebo chybné číslice označit myší a rovnou říct či napsat nové: ⌫ smaže číslici před kurzorem, C celý výsledek. Na klávesnici: číslice, šipky, Backspace, Esc smaže vše. Výsledky a trénink se ukládají v tomto zařízení, každému hráči zvlášť.</p>
   <div class="zal"><button class="gbtn" id="zuloz" type="button">Záloha – uložit</button><button class="gbtn" id="zobnov" type="button">Obnovit ze zálohy</button></div>
   <p class="note" id="zstav"></p>
 </div>
@@ -423,7 +423,7 @@ function flowers(){let s=7,g='',t='';const rnd=()=>(s=s*16807%2147483647)/214748
   $('flowers').innerHTML=g;$('trees').innerHTML=t;
   $('snow').innerHTML=Array.from({length:34},()=>`<i style="left:${(rnd()*100).toFixed(1)}%;width:${(3+rnd()*5).toFixed(0)}px;animation-duration:${(6+rnd()*8).toFixed(1)}s;animation-delay:-${(rnd()*14).toFixed(1)}s;--x:${(rnd()*40-20).toFixed(0)}px"></i>`).join('')}
 
-function newQ(){S.q=gen();S.qDone=false;S.ans='';S.cur=null;S.red=false;S.miss=false;S.shown=false;S.qt=0;S.idle=0;S.idleMsg=false;clock()}
+function newQ(){S.q=gen();S.qDone=false;S.ans='';S.cur=null;S.sel=null;S.skok=false;S.red=false;S.miss=false;S.shown=false;S.qt=0;S.idle=0;S.idleMsg=false;clock()}
 const mmss=ms=>{const t=Math.floor(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const secs=ms=>(ms/1000).toFixed(ms<10000?1:0).replace('.',',')+' s';
 function clock(){$('tq').textContent=Math.floor(S.qt/1000)+' s';$('tf').textContent=mmss(S.ft)}
@@ -447,7 +447,7 @@ function render(){
     const one=w/((l1+1+l2)*k);if(one>=30)return{px:Math.round(Math.min(44,one))};
     const tail=(' '+q.op+' '+fmt(q.b)+' =').length,wide=Math.max(fmt(q.a).length,l2)+tail;
     return{two:true,px:Math.round(Math.min(32,innerHeight*.035,Math.max(16,w/(wide*k))))}})();
-  const an=(()=>{const R=String(S.q.res),L=R.replace(',','').length,t=S.ans,cm=t.includes(',')||R.includes(','),N=L+(cm?1:0),c=curPos(),car=!S.red&&!S.shown&&!S.done?'<b class="car"></b>':'';let o='';for(let i=0;i<N;i++){if(i===c)o+=car;o+=i<t.length?`<span data-p="${i}">${t[i]}</span>`:'<i class="ph">0</i>';const k=L-1-i;if(!cm&&k>0&&k%3===0)o+=' '}if(c>=N)o+=car;return`<span class="ans${S.red?' no':''}">${o}</span>`})();
+  const an=(()=>{const R=String(S.q.res),L=R.replace(',','').length,t=S.ans,cm=t.includes(',')||R.includes(','),N=L+(cm?1:0),c=curPos(),vy=vyber(),car=!S.red&&!S.shown&&!S.done&&!vy?'<b class="car"></b>':'';let o='';for(let i=0;i<N;i++){if(i===c)o+=car;o+=i<t.length?`<span data-p="${i}"${vy&&i>=vy[0]&&i<vy[1]?' class="vyb"':''}>${t[i]}</span>`:'<i class="ph">0</i>';const k=L-1-i;if(!cm&&k>0&&k%3===0)o+=' '}if(c>=N)o+=car;return`<span class="ans${S.red?' no':''}">${o}</span>`})();
   $('task').innerHTML=S.done?'':S.started?(LY==='v'?`<div class="col" aria-label="${S.q.a} ${sym[S.q.op]} ${S.q.b}"><span></span><span>${fmt(S.q.a)}</span><span>${sym[S.q.op]}</span><span>${fmt(S.q.b)}</span><span class="rule"></span><span></span>${an}</div>`:`${fit.two?`<div class="big two"><span class="n1">${fmt(S.q.a)}</span><span class="tl">&nbsp;${sym[S.q.op]} ${fmt(S.q.b)} =</span><span class="rs">${an}</span></div>`:`<div class="big">${fmt(S.q.a)} ${sym[S.q.op]} ${fmt(S.q.b)} = ${an}</div>`}`):'<span class="wait">Příklad se ukáže po začátku koulovačky.</span>';
   // dělení: pod příkladem, na kolik míst se počítá
   if(S.started&&!S.done&&dv){const n=S.dm|0;$('task').insertAdjacentHTML('beforeend',`<div class="dmh">${n?`Počítej na ${n} ${n===1?'desetinné místo':'desetinná místa'}, bez zaokrouhlení.`:'Napiš jen celou část, zbytek se nepíše.'}</div>`)}
@@ -608,6 +608,13 @@ function close(){$('modal').classList.remove('on');newQ();ask();render();save()}
 // zkratka: koule po šaškovi jen na efekt, na nic se nečeká
 function zkBall(){const me=S,spot=spotHero();throwBall(true,28,0,spot).then(()=>{if(S!==me)return;S.heroSad=true;S.monSad=false;S.iceHero=[...(Array.isArray(S.iceHero)?S.iceHero:[]),spot];shake('hero');say('hero');render()})}
 // pozice kurzoru ve výsledku; null = za poslední číslicí
+// označené číslice výsledku [od, do) nebo null; bezVyberu = výsledek a kurzor, jak budou po jejich smazání
+const vyber=()=>{if(!S.sel||S.red)return null;const a=Math.max(0,S.sel[0]),b=Math.min(S.ans.length,S.sel[1]);return b>a?[a,b]:null};
+// po nahrazení označených číslic skočí kurzor za konec výsledku: po hlasu, jakmile je věta dořečená, po klávesnici za chvilku (dá se dopsat víc číslic)
+let skT=0;
+function skoc(){clearTimeout(skT);if(!S||!S.skok)return;S.skok=false;if(S.started&&!S.done&&!S.red&&!S.sel){S.cur=null;render()}}
+function skocPak(){clearTimeout(skT);if(S.skok)skT=setTimeout(skoc,1300)}
+const bezVyberu=()=>{const v=vyber();return v?{a:S.ans.slice(0,v[0])+S.ans.slice(v[1]),c:v[0]}:{a:S.ans,c:curPos()}};
 const curPos=()=>S.cur==null?S.ans.length:Math.max(0,Math.min(S.cur,S.ans.length));
 // VZDÁVÁM HRU: potvrzení, po ANO hra skončí a šašek se vzdá (jako v souboji)
 function giveUpAsk(){if(busy||!S.started||S.done||$('modal').classList.contains('on'))return;
@@ -626,10 +633,13 @@ function press(k){
   if(k===','&&!decOn())return;
   const c=curPos(),dg=()=>S.ans.replace(',','').length;
   // ⌫ maže číslici vlevo od kurzoru; C smaže celý rozepsaný nebo špatný výsledek a počítá se znovu
+  // označené číslice nahradí první napsaná (nebo řečená), ⌫ je smaže všechny
+  const vy=vyber(),bv=bezVyberu();S.sel=null;if(!/^[\d,]$/.test(k))S.skok=false;else if(vy)S.skok=true;
+  if(vy&&(k==='del'||/^[\d,]$/.test(k))){S.ans=bv.a;S.cur=bv.c;if(k==='del'){render();return}}
   if(k==='del'){if(!c)return;S.ans=S.ans.slice(0,c-1)+S.ans.slice(c);S.cur=c-1;S.red=false}
   else if(k==='clr'){if(!S.ans)return;S.ans='';S.cur=null;S.red=false}
   else if(k==='left'||k==='right'){if(S.red)S.red=false;S.cur=Math.max(0,Math.min(S.ans.length,c+(k==='left'?-1:1)))}
-  else{if(S.red){S.ans='';S.cur=null;S.red=false}const p=curPos();if(k===','?S.ans.includes(','):dg()>=L)return;S.ans=S.ans.slice(0,p)+k+S.ans.slice(p);S.cur=p+1}
+  else{if(S.red){S.ans='';S.cur=null;S.red=false}const p=curPos();if(k===','?S.ans.includes(','):dg()>=L)return;S.ans=S.ans.slice(0,p)+k+S.ans.slice(p);S.cur=p+1;skocPak()}
   render();
   if(/^\d$/.test(k)&&dg()===L){if(nrm(S.ans)===nrm(S.q.res)){submit();return}busy=true;setTimeout(()=>{busy=false;submit()},280)}
 }
@@ -715,7 +725,7 @@ function hlasPovely(text,des,sk,vse){
     ladim((zb?'slyším „':'hotovo „')+syrove.trim()+'“ → '+(T.join(' ')||'nic'));
     if(!zb&&!T.length&&hraje()&&syrove.trim()&&syrove.trim().split(/\s+/).length<3&&!$('modal').classList.contains('on'))napis('Tomu nerozumím, řekni to znovu.');
     zpracuj(T,nF,!zb);
-    if(!zb)novyUsek(e.results.length)}
+    if(!zb){novyUsek(e.results.length);if(!fronta.length)skoc()}}
   // nF = kolik povelů od začátku už prohlížeč uzavřel, vse = uzavřel (nebo už dlouho nemění) všechno
   function zpracuj(T,nF,vse){
     clearTimeout(klid);if(vse)nF=T.length;
@@ -735,7 +745,7 @@ function hlasPovely(text,des,sk,vse){
     if(v&&v.ok){proved(Z.slice(0,v.i+1));if(Z.length>v.i+1)pozdeji(1200);return}
     pozdeji(!jenCis(Z)?800:v&&v.i<0?500:1200)}
   // nanečisto: na kolikáté číslici se výsledek zaplní (i) a jestli bude správně (ok)
-  function zkus(k){let a=S.red?'':S.ans,c=S.red?0:curPos();const L=delka(),n0=String(S.q.res)[0]!=='0';
+  function zkus(k){const bv=bezVyberu();let a=S.red?'':bv.a,c=S.red?0:bv.c;const L=delka(),n0=String(S.q.res)[0]!=='0';
     for(let i=0;i<k.length;i++){const x=k[i];if(x==='0'&&!a&&n0)continue;
       if(x===','?a.includes(',')||!desetiny():pocet([...a])>=L)continue;
       a=a.slice(0,c)+x+a.slice(c);c++;
@@ -743,8 +753,8 @@ function hlasPovely(text,des,sk,vse){
     return{i:-1,ok:false}}
   // prohlížeč opravil slovo, které už je zapsané: vrátí se stav před ním (jen dokud se výsledek neodeslal a nikdo do něj nesáhl)
   function vrat(p){const s=stopy[p];
-    if(!s||!po||busy||fronta.length||!hraje()||!jenCis(prov.slice(p))||S.q!==s.q||S.red||S.ans!==po.ans||S.cur!==po.cur)return false;
-    S.ans=s.ans;S.cur=s.cur;S.red=s.red;render();return true}
+    if(!s||!po||busy||fronta.length||!hraje()||!jenCis(prov.slice(p))||S.q!==s.q||S.red||S.sel||S.ans!==po.ans||S.cur!==po.cur)return false;
+    S.ans=s.ans;S.cur=s.cur;S.red=s.red;S.sel=s.sel;render();return true}
   function proved(k){
     const i0=prov.length;prov.push(...k);while(stopy.length<prov.length)stopy.push(null);
     if($('gate').classList.contains('on'))return;
@@ -765,7 +775,7 @@ function hlasPovely(text,des,sk,vse){
     hlidejQ()}
   const hlidejQ=()=>{if(S&&S.q!==qMin){qMin=S.q;qOd=Date.now()}};
   function delej(d){let k=d.k;hlidejQ();
-    const stopa=()=>{if(d.st===stopy&&d.i<stopy.length&&!stopy[d.i])stopy[d.i]={q:S.q,ans:S.ans,cur:S.cur,red:S.red}},zapis=()=>{po={ans:S.ans,cur:S.cur}};
+    const stopa=()=>{if(d.st===stopy&&d.i<stopy.length&&!stopy[d.i])stopy[d.i]={q:S.q,ans:S.ans,cur:S.cur,red:S.red,sel:S.sel}},zapis=()=>{po={ans:S.ans,cur:S.cur}};
     while(k.length){
       if(busy||!hraje()||$('modal').classList.contains('on')){if(busy)fronta.unshift({k,q:S.q,i:1e9,st:null});return}
       if(!cis(k[0])){press(k[0]);k=k.slice(1);d.i++;zapis();continue}
@@ -774,9 +784,9 @@ function hlasPovely(text,des,sk,vse){
       // těsně po novém příkladu doznívá ještě minulý výsledek
       if(Date.now()-qOd<700&&S.q!==qPrvni){d.i+=j;continue}
       // nuly na začátku čísla se nepíšou (mimo výsledek, který nulou opravdu začíná: 0 nebo 0,66)
-      if((S.red||!S.ans)&&String(S.q.res)[0]!=='0')while(c[0]==='0'){stopa();c.shift();d.i++}
+      if((S.red||!bezVyberu().a)&&String(S.q.res)[0]!=='0')while(c[0]==='0'){stopa();c.shift();d.i++}
       if(!c.length)continue;
-      const L=delka(),ma=S.red?0:pocet([...S.ans]),n=pocet(c);
+      const L=delka(),ma=S.red?0:pocet([...bezVyberu().a]),n=pocet(c);
       if(n>L-ma){
         const v=zkus(c),r=n/L,m=c.length/r,b=c.slice(0,m);
         if(v.ok)c=c.slice(0,v.i+1);
@@ -868,7 +878,22 @@ function hlasPovely(text,des,sk,vse){
 $('pad').innerHTML=['1','2','3','4','5','6','7','8','9','clr','0','pair','nevim'].map(k=>k==='nevim'?'<button class="key nevim" data-k="nevim">NEVÍM</button>':k==='pair'?'<div class="kpair"><button class="key" data-k="," aria-label="Desetinná čárka">,</button><button class="key del" data-k="del" aria-label="Smazat číslici před kurzorem">⌫</button></div>':`<button class="key" data-k="${k}" aria-label="${k==='clr'?'Smazat celý výsledek a počítat znovu':k}">${k==='clr'?'C':k}</button>`).join('');
 $('pad').innerHTML=['1','2','3','4','5','6','7','8','9','clr','0','pair','vzdat','nevim'].map(k=>k==='nevim'?'<button class="key nevim" data-k="nevim">NEVÍM</button>':k==='vzdat'?'<button class="key vzdat" data-k="vzdat" aria-label="Vzdávám hru">VZDÁVÁM<br>HRU</button>':k==='pair'?'<div class="kpair"><button class="key" data-k="," aria-label="Desetinná čárka">,</button><button class="key del" data-k="del" aria-label="Smazat číslici před kurzorem">⌫</button></div>':`<button class="key" data-k="${k}" aria-label="${k==='clr'?'Smazat celý výsledek a počítat znovu':k}">${k==='clr'?'C':k}</button>`).join('');
 $('pad').onclick=e=>{const b=e.target.closest('.key');if(b)press(b.dataset.k)};
-$('task').onclick=e=>{if(!S.started||S.done||S.shown||!e.target.closest('.ans'))return;const d=e.target.closest('[data-p]');let p=S.ans.length;if(d){const r=d.getBoundingClientRect();p=+d.dataset.p+(e.clientX>r.left+r.width/2?1:0)}/* klik během letu koule se neztratí: použije se, až koule dopadne */const me=S,q=S.q;(function dej(n){if(S!==me||S.q!==q||S.done||n>40)return;if(busy){setTimeout(()=>dej(n+1),100);return}S.cur=p;S.red=false;render()})(0)};
+// tažením myší (nebo prstem) přes číslice výsledku se označí; další číslice, i řečená, je nahradí
+(function(){const T=$('task');let od=null,tahlo=false,ted=null;
+  const lze=()=>S&&S.started&&!S.done&&!S.shown&&S.ans,cisl=()=>[...T.querySelectorAll('.ans [data-p]')];
+  const misto=x=>cisl().filter(z=>{const r=z.getBoundingClientRect();return r.left+r.width/2<x}).length;
+  T.addEventListener('pointerdown',e=>{od=null;tahlo=false;if(e.button||!lze())return;const a=T.querySelector('.ans');if(!a)return;const r=a.getBoundingClientRect();
+    if(e.clientY<r.top-6||e.clientY>r.bottom+20)return;od={p:misto(e.clientX),S,q:S.q};ted=null;e.preventDefault()});
+  addEventListener('pointermove',e=>{if(!od)return;if(S!==od.S||S.q!==od.q){od=null;return}
+    const p=misto(e.clientX);if(p===od.p&&!tahlo)return;tahlo=true;ted=[Math.min(p,od.p),Math.max(p,od.p)];
+    cisl().forEach((z,i)=>z.classList.toggle('vyb',i>=ted[0]&&i<ted[1]))});
+  addEventListener('pointercancel',()=>{if(od&&tahlo)render();od=null;tahlo=false});
+  addEventListener('pointerup',()=>{if(!od)return;const o=od,v=ted;od=null;if(!tahlo)return;setTimeout(()=>{tahlo=false},0);
+    if(!v||v[1]===v[0]){render();return}
+    /* za letu koule počká, až koule dopadne */
+    (function dej(n){if(S!==o.S||S.q!==o.q||S.done||n>40)return;if(busy){setTimeout(()=>dej(n+1),100);return}S.red=false;S.sel=v;S.skok=false;S.cur=v[1];render()})(0)});
+  T.addEventListener('click',e=>{if(tahlo){tahlo=false;e.stopImmediatePropagation()}},true)})();
+$('task').onclick=e=>{if(!S.started||S.done||S.shown||!e.target.closest('.ans'))return;const d=e.target.closest('[data-p]');let p=S.ans.length;if(d){const r=d.getBoundingClientRect();p=+d.dataset.p+(e.clientX>r.left+r.width/2?1:0)}/* klik během letu koule se neztratí: použije se, až koule dopadne */const me=S,q=S.q;(function dej(n){if(S!==me||S.q!==q||S.done||n>40)return;if(busy){setTimeout(()=>dej(n+1),100);return}S.cur=p;S.sel=null;S.skok=false;S.red=false;render()})(0)};
 $('yes').onclick=begin;
 // pojistka: rozehranou sadu nejde zrušit jedním omylem; zrušená sada se nikam nezapisuje
 // z nedohrané sady se zapisují jen chyby (addLost); sw=true: přepnutí bručouna (porušení pravidel, hra končí)
@@ -1063,6 +1088,7 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
 <li><b>Napiš výsledek</b> tlačítky nebo na klávesnici. Když je správně, poletí sněhová koule na bručouna.</li>
 <li>Když se spleteš, bručoun hodí kouli na šaška. Výsledek oprav a zkus to znovu.</li>
 <li><b>Půlík</b> dělí i se zbytkem. V nastavení se volí 0–4 desetinná místa: výsledek se spočítá jen na tolik míst a dál se nepočítá, nic se nezaokrouhluje (2 : 3 na 2 místa = 0,66). Při 0 místech se píše jen celá část (17 : 5 = 3). Od 1 místa je na klávesnici desetinná čárka.</li>
+<li>Chybné číslice můžeš <b>označit myší</b> (zmodrají). Další číslice, řečená i napsaná, je nahradí a kurzor pak skočí na konec výsledku; <b>vrať</b> nebo <b>⌫</b> je smaže.</li>
 <li>Do výsledku se dá klepnout a opravit jen část: <b>⌫</b> smaže číslici před kurzorem, <b>C</b> smaže celý výsledek.</li>
 <li><b>Hlas:</b> výsledek se dá i nadiktovat. Před startem bliká na tlačítku <b>HLAS</b> nápis <b>VYPNUTO ?</b>. Chceš-li počítat hlasem, klikni na něj a povol mikrofon; tlačítko zmodrá a bliká <b>ZAPNUTO ?</b>. Po startu otazník zmizí a volba už nejde změnit. Po startu hra píše číslice. Druhým kliknutím se vypne. Zapnout nebo vypnout jde jen před startem: během počítání je tlačítko zamčené a platí to, co bylo nastavené.<ul><li><b>start</b> – začne koulovačka (řekni jen to jedno slovo)</li><li>číslice říkej po jedné, třeba <b>dva, sedm, šest</b>; víc nul i jako <b>tři nuly</b>, <b>dvoj</b> nebo <b>dvojnula</b> (00), <b>troj</b> nebo <b>trojnula</b> (000)</li><li>ostatní slova hra přeskočí, takže můžeš říkat i řády (<b>358 milionů</b> zapíše 358); všechny číslice ale musíš vyslovit, i nuly</li><li>nuly na úplném začátku čísla se nezapisují</li><li>u dělení s desetinným číslem řekni <b>čárka</b>, <b>celá</b>, <b>celé</b> nebo <b>celých</b></li><li><b>vrať</b> – smaže jednu číslici vlevo od kurzoru, pokaždé když ho řekneš</li><li><b>smazat</b> – smaže celý výsledek, i ten červený a špatný</li><li><b>nevím</b> – totéž co tlačítko NEVÍM</li><li><b>vzdávám</b> – ukáže otázku, jestli hru opravdu vzdát; potvrdit se dá jen tlačítkem. Kdo chce hrát dál, řekne <b>pokračovat</b> nebo rovnou výsledek</li><li>celý výsledek se dá říct znovu, nahradí to, co je rozepsané</li><li>když hlas na chvíli vypadne, zapne se znovu sám. Trvá-li to déle, objeví se vedle čísel červené tlačítko <b>ZAPNOUT</b>: klikni na něj a počítej dál</li><li><b>CZ / SK</b> – tlačítko vedle: jestli hra poslouchá česky, nebo slovensky. Poprvé je CZ a volba se pamatuje. Mění se jen to, co hra poslouchá, texty zůstávají česky</li><li>po přepnutí na <b>SK</b> platí jen slovenská slova: <b>štyri, päť, čiarka</b> (nebo <b>celá, celé, celých</b>)<b>, vráť, zmazať, neviem</b>, <b>štart</b></li></ul>Hlas funguje nejlépe v Chromu a Edge.</li>
 <li>Tlačítko <b>NEVÍM</b> ukáže výsledek, ale šašek přijde o život a příklad se počítá jako chyba.</li>
