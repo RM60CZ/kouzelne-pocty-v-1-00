@@ -259,7 +259,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
     <h1>Kouzelné počty</h1>
     <div class="whob trbx"><button class="endb listb trb" id="trb">10 dní zpět</button><button class="endb listb trb" id="trd">Dnes</button></div>
     <div class="whob trbx sjbx"><button class="endb listb" id="soubojb" hidden title="Přepne na Souboj a hned vytvoří kód hry">Souboj</button><button class="endb listb" id="jazykb" type="button" title="Jakou řeč hra poslouchá: češtinu, nebo slovenštinu" hidden>CZ</button></div>
-    <button class="endb listb" id="micb" type="button" aria-pressed="false" title="Ovládání hlasem. Prohlížeč může zvuk posílat k rozpoznání na servery svého výrobce." hidden><span>🎤 Hlas</span><small>vypnuto</small></button>
+    <button class="endb listb" id="micb" type="button" aria-pressed="false" title="Ovládání hlasem. Prohlížeč může zvuk posílat k rozpoznání na servery svého výrobce." hidden><span>🎤 HLAS?</span><small>vypnuto</small></button>
     <div class="whob trbx vnbx"><button class="endb vysb" id="vysb">VÝSLEDKY</button><button class="endb" id="endb">NOVÁ HRA</button></div>
     <button class="endb listb helpb" id="helpb">Jak hrát?</button>
     <div class="seg themes" id="theme" role="group" aria-label="Vzhled"><button data-t="light" aria-label="Světlý režim" title="Světlý režim">☀️</button><button data-t="dark" aria-label="Tmavý režim" title="Tmavý režim">🌙</button></div>
@@ -658,7 +658,7 @@ const povely=(t,sk)=>{const J=sk?RECI.sk:RECI.cs;return t.toLowerCase().split(/[
   // po startu se hlas zapnout ani vypnout nedá (jen po poruše mikrofonu jde zkusit zapnout znovu)
   let porucha=false;
   const zamek=()=>!!(S&&S.started&&!S.done)&&!porucha;
-  const stav=()=>{b.disabled=zamek();const t=!on?'vypnuto':S&&S.started&&!S.done?'zapnuto':'připraven';b.setAttribute('aria-pressed',String(on));b.classList.toggle('ceka',t==='připraven');if(t!==popis){popis=t;b.innerHTML='<span>🎤 Hlas</span><small>'+t+'</small>'}};
+  const stav=()=>{b.disabled=zamek();const t=!on?'vypnuto':S&&S.started&&!S.done?'zapnuto':'připraven';b.setAttribute('aria-pressed',String(on));b.classList.toggle('ceka',t==='připraven');if(t!==popis){popis=t;b.innerHTML='<span>🎤 HLAS?</span><small>'+t+'</small>'}};
   setInterval(stav,300);
   function vypni(t){porucha=!!t;on=false;stav();if(rec){rec.onend=null;rec.abort();rec=null}rekni(t||'')}
   // zaklad = první ještě neuzavřený úsek řeči, hotovo = kolik povelů „zpět“ a „smazat“ z něj už je provedeno
