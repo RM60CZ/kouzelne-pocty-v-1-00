@@ -319,6 +319,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
   </div>
   <p class="note">Stačí napsat výsledek, hra ho zkontroluje sama. Do výsledku se dá klepnout a opravit jen část: ⌫ smaže číslici před kurzorem, C celý výsledek. Na klávesnici: číslice, šipky, Backspace, Esc smaže vše. Výsledky a trénink se ukládají v tomto zařízení, každému hráči zvlášť.</p>
   <div class="zal"><button class="gbtn" id="zuloz" type="button">Záloha – uložit</button><button class="gbtn" id="zobnov" type="button">Obnovit ze zálohy</button></div>
+  <p class="note" id="zstav"></p>
 </div>
 
 <div class="modal" id="modal"><div class="box" id="box"></div></div>
@@ -923,7 +924,7 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
 <li><b>Životy šaška:</b> při 5 příkladech má 3, při 10 má 6 a při 15 má 8. Když o všechny přijde, vzdá se.</li>
 <li>Když uprostřed sady přepneš na jiného bručouna nebo hru zavřeš, sada skončí a do výsledků se nezapíše. Stejně tak když šašek přijde o všechny životy a vzdá se. Chyby se ale započítají.</li>
 <li><b>VÝSLEDKY</b> nahoře ukáže tvou poslední hru příklad po příkladu: vždy se správným výsledkem a s tím, jestli byl OK, Oprava (červeně), NEVÍM nebo Nedohráno, a jak dlouho trval. Během hry se stisknout nedá.</li>
-<li><b>Záloha – uložit</b> (dole pod hrou) uloží do počítače soubor s uživateli, výsledky a nastavením. Po smazání dat prohlížeče je vrátí <b>Obnovit ze zálohy</b>. PINy v souboru čitelné nejsou.</li><li><b>10 dní zpět</b> ukáže, jak jsi trénoval předchozí dny, bez dneška. Dnešek se tam přidá až po půlnoci. <b>Dnes</b> ukáže jen dnešek. Rekordy jsou v každém okně jen z jeho dnů.</li>
+<li><b>Záloha – uložit</b> (dole pod hrou): v Chromu a Edge na počítači napoprvé vyberete složku a pak se uživatelé, výsledky a nastavení ukládají samy, každý den do jednoho souboru. Jinde se soubor stáhne po každém stisku. Po smazání dat prohlížeče je vrátí <b>Obnovit ze zálohy</b>. PINy v souboru čitelné nejsou.<span id="zkam"></span></li><li><b>10 dní zpět</b> ukáže, jak jsi trénoval předchozí dny, bez dneška. Dnešek se tam přidá až po půlnoci. <b>Dnes</b> ukáže jen dnešek. Rekordy jsou v každém okně jen z jeho dnů.</li>
 </ol><button class="btn" id="mHelpOk">Rozumím</button>`,true);
   $('box').classList.add('hlp');$('mHelpOk').onclick=()=>$('modal').classList.remove('on')};
 
@@ -1263,20 +1264,53 @@ function gateInit(){loadDev();try{localStorage.removeItem('kn-stars3')}catch(e){
   whoUpd();gOff();applyTheme();start();needWho()}
 // ===== ZÁLOHA: soubor v počítači se vším, co si hra pamatuje v tomto prohlížeči =====
 // centrální otisky se nezálohují (stahují se ze serveru) a PINy se do souboru nedávají čitelně, zůstane jen jejich otisk
-const zKlic=k=>(/^k[np]-/.test(k)&&!/^k[np]-(central|wipe|zaloha-info)$/.test(k))||k==='hlasJazyk';
+const zKlic=k=>(/^k[np]-/.test(k)&&!/^k[np]-(central|wipe|zaloha-info|zaloha-slozka)$/.test(k))||k==='hlasJazyk';
 function zData(){trainFlush();const d={};Object.keys(localStorage).filter(zKlic).forEach(k=>{let v=localStorage.getItem(k);
   if(/^k[np]-dev$/.test(k))try{const j=JSON.parse(v);(j.kids||[]).forEach(x=>delete x.pt);v=JSON.stringify(j)}catch(_){}d[k]=v});return d}
 function zOkno(html,tlacitka){$('zbox')&&$('zbox').remove();const o=document.createElement('div');o.id='zbox';o.innerHTML='<div>'+html+'<p></p></div>';
   const p=o.firstChild.lastElementChild;tlacitka.concat([['Zavřít']]).forEach(([t,fn],i)=>{const b=document.createElement('button');b.type='button';b.className='gbtn'+(fn?' go':'');b.textContent=t;b.onclick=()=>{o.remove();fn&&fn()};p.appendChild(b)});
   o.addEventListener('keydown',e=>e.stopPropagation());document.body.appendChild(o);p.firstChild.focus()}
-function zStahni(){const n=new Date(),dv=x=>String(x).padStart(2,'0'),jm='kouzelne-pocty-zaloha-'+n.getFullYear()+'-'+dv(n.getMonth()+1)+'-'+dv(n.getDate())+'-'+dv(n.getHours())+dv(n.getMinutes())+'.json';
-  const u=URL.createObjectURL(new Blob([JSON.stringify({zaloha:'kouzelne-pocty',cas:n.toISOString(),data:zData()})],{type:'application/json'})),a=document.createElement('a');
+const zJson=()=>JSON.stringify({zaloha:'kouzelne-pocty',cas:new Date().toISOString(),data:zData()});
+const zDen=n=>{const dv=x=>String(x).padStart(2,'0');return n.getFullYear()+'-'+dv(n.getMonth()+1)+'-'+dv(n.getDate())};
+function zStahni(){const n=new Date(),dv=x=>String(x).padStart(2,'0'),jm='kouzelne-pocty-zaloha-'+zDen(n)+'-'+dv(n.getHours())+dv(n.getMinutes())+'.json';
+  const u=URL.createObjectURL(new Blob([zJson()],{type:'application/json'})),a=document.createElement('a');
   a.href=u;a.download=jm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
   zOkno('<h2>Záloha uložena</h2><p>Soubor <b>'+jm+'</b> najdete ve složce <b>Stažené soubory</b>.</p>',[])}
-function zUloz(){let videl=false;try{videl=!!localStorage.getItem('kn-zaloha-info')}catch(_){}
-  if(videl)return zStahni();
-  zOkno('<h2>Záloha – uložit</h2><p>Uloží do tohoto počítače soubor se vším, co si hra teď pamatuje: uživatele, výsledky, trénink a nastavení.</p><p>Kdyby se omylem smazala data prohlížeče, klikněte na <b>Obnovit ze zálohy</b> a vyberte nejnovější soubor.</p><p>Uloží se stav v tuto chvíli. Po dalším počítání zálohu uložte znovu a soubor si nechte u sebe.</p>',
-    [['Uložit zálohu',()=>{try{localStorage.setItem('kn-zaloha-info','1')}catch(_){}zStahni()}]])}
+// samočinné ukládání: po prvním souhlasu a výběru složky (Chrome a Edge na počítači) se při každé změně zapíše soubor dne
+const zUmi=!!window.showDirectoryPicker;let zDir=null,zMinule='',zPise=false;
+const zDB=(mode,fn)=>new Promise((ok,ko)=>{const o=indexedDB.open('kn-zaloha',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>ko(o.error);
+  o.onsuccess=()=>{const t=o.result.transaction('s',mode),r=fn(t.objectStore('s'));t.oncomplete=()=>{o.result.close();ok(r.result)};t.onerror=()=>ko(t.error)}});
+const zSlozka=()=>{try{return localStorage.getItem('kn-zaloha-slozka')||''}catch(_){return ''}};
+const zSmi=async ptat=>!!zDir&&((await zDir.queryPermission({mode:'readwrite'}))==='granted'||ptat&&(await zDir.requestPermission({mode:'readwrite'}))==='granted');
+function zStav(){const jm=zSlozka(),e=$('zstav'),h=$('zkam');
+  if(h)h.textContent=jm?' Teď se ukládá sama do složky „'+jm+'“.':'';
+  zSmi(false).then(ok=>{e.textContent=!jm||!zDir?'':ok?'Záloha se ukládá sama do složky „'+jm+'“.':'Samočinná záloha čeká na povolení: klikněte na „Záloha – uložit“.'}).catch(()=>{})}
+// bez uživatelů i výsledků se nezapisuje, aby prázdný stav nepřepsal dobrou zálohu
+async function zZapis(vzdy){if(zPise||!await zSmi(false))return false;
+  const d=zData();if(!Object.keys(d).some(k=>/-(stars\d*|train|sets|log)$/.test(k))&&!DEV.kids.length)return false;
+  const t=JSON.stringify(d);if(!vzdy&&t===zMinule)return true;zPise=true;
+  try{const h=await zDir.getFileHandle('kouzelne-pocty-zaloha-'+zDen(new Date())+'.json',{create:true}),w=await h.createWritable();
+    await w.write(JSON.stringify({zaloha:'kouzelne-pocty',cas:new Date().toISOString(),data:d}));await w.close();zMinule=t;return true}
+  catch(_){return false}finally{zPise=false}}
+async function zVyber(){let h;try{h=await showDirectoryPicker({id:'kn-zaloha',mode:'readwrite',startIn:'documents'})}catch(_){return}
+  zDir=h;try{localStorage.setItem('kn-zaloha-slozka',h.name);localStorage.setItem('kn-zaloha-info','1')}catch(_){}
+  try{await zDB('readwrite',o=>o.put(h,'dir'))}catch(_){}
+  const ok=await zZapis(true);zStav();
+  zOkno('<h2>Záloha je zapnutá</h2><p>Od teď se ukládá sama do složky <b>'+esc(h.name)+'</b>.</p>'+(ok?'':'<p>Zatím není co uložit, první soubor vznikne po počítání.</p>'),[])}
+const zVysvetleni='<h2>Záloha – uložit</h2><p>Hra si uživatele a výsledky pamatuje jen v tomto prohlížeči. <b>Bez zálohy se po smazání dat prohlížeče (cookies) všechny výsledky ztratí.</b></p>';
+async function zUloz(){
+  if(!zUmi){let videl=false;try{videl=!!localStorage.getItem('kn-zaloha-info')}catch(_){}
+    if(videl)return zStahni();
+    return zOkno(zVysvetleni+'<p>Tento prohlížeč neumí ukládat sám. Uloží se soubor do Stažených souborů a po dalším počítání ho uložte znovu. Vrátí ho tlačítko <b>Obnovit ze zálohy</b>.</p>',
+      [['Uložit zálohu',()=>{try{localStorage.setItem('kn-zaloha-info','1')}catch(_){}zStahni()}]])}
+  if(zDir){let ok=false;try{ok=await zSmi(true)}catch(_){}
+    if(ok){const u=await zZapis(true);zStav();
+      return zOkno('<h2>'+(u?'Záloha uložena':'Zatím není co uložit')+'</h2><p>Složka <b>'+esc(zDir.name)+'</b>. Dál se ukládá sama.</p>',[['Jiná složka',zVyber]])}}
+  zOkno(zVysvetleni+'<p>Vyberte nebo vytvořte složku (třeba <b>Záloha počtů</b>). Od té chvíle se do ní bude ukládat sama a nic dalšího mačkat nemusíte.</p><p>Data vrátí tlačítko <b>Obnovit ze zálohy</b>. Soubor si nechte u sebe.</p>',
+    [['Vybrat složku',zVyber]])}
+zDB('readonly',o=>o.get('dir')).then(h=>{if(h&&zSlozka()){zDir=h;zStav()}}).catch(()=>{});
+setInterval(()=>{if(zDir)zZapis(false)},5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&zDir)zZapis(false)});
 function zObnov(){loadDev();
   // jen na zařízení bez uživatelů: starou zálohou tak nejde nikomu přepsat výsledky ani obejít rodičovský kód
   if(DEV.kids.length)return zOkno('<h2>Obnovit ze zálohy</h2><p>Na tomto zařízení už uživatelé jsou, proto se nic nepřepíše. Obnovit jde jen tam, kde ještě nikdo není založený, třeba po smazání dat prohlížeče.</p>',[]);
@@ -1288,7 +1322,7 @@ function zObnov(){loadDev();
       [['Obnovit',()=>{trDirty=false;PEND={};TRN=null;if(S)S.started=false;Object.keys(MEM).forEach(k=>delete MEM[k]);
         try{par.forEach(([k,v])=>localStorage.setItem(k,v))}catch(_){return zOkno('<p>Zálohu se nepodařilo zapsat.</p>',[])}location.reload()}]])};
   i.click()}
-$('zuloz').onclick=zUloz;$('zobnov').onclick=zObnov;
+$('zuloz').onclick=zUloz;$('helpb').addEventListener('click',()=>setTimeout(zStav,0));$('zobnov').onclick=zObnov;
 flowers();gateInit();
 }
 </script>
