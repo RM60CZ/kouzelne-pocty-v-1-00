@@ -716,6 +716,8 @@ function hlasPovely(text,des,sk,vse){
   function vysledky(e){
     let F=[],zb='',syrove='';
     for(let j=usek;j<e.results.length;j++){const r=e.results[j];syrove+=' '+r[0].transcript;if(r.isFinal&&!zb)F.push(...veta(r));else zb+=' '+r[0].transcript}
+    // po dlouhé pauze: jakmile je slyšet řeč, hlášení o nečinnosti zmizí (i když to ještě nebylo číslo)
+    if(syrove.trim()&&hraje()&&!$('modal').classList.contains('on')){S.idle=0;if(S.idleMsg){S.idleMsg=false;msg('')}}
     let T=[...F,...(zb?hlasPovely(zb,desetiny(),sk()):[])],nF=F.length;
     // „tisíc“ přijde naráz („4000“), diktované nuly přibývají po jedné („4 0“, „400“, „4000“): ty se zahodit nesmí
     const V=hlasPovely(syrove,desetiny(),sk(),true),zac=(a,b)=>a.length<=b.length&&a.every((x,i)=>x===b[i]);
@@ -849,11 +851,13 @@ function hlasPovely(text,des,sk,vse){
     try{r.start()}catch(_){pust();nejdriv=Date.now()+500}}
   // Mezi zapnutím HLASu a startem hry bývá pauza a poslech mezitím mohl usnout: při startu se zapne čerstvý, aby první číslo nečekalo.
   // (Kdo odstartoval hlasem, tomu poslech zjevně funguje a nepřerušuje se.)
-  let hral=false,hralOd=0,sezeni=0,hlasemOd=0;
+  let necinny=false,hral=false,hralOd=0,sezeni=0,hlasemOd=0;
   function udrzuj(){
     const h=hraje();
     if(h&&!hral){hralOd=Date.now();if(chci()){nejdriv=0;if(rec&&umi&&hralOd-hlasemOd>1500&&hralOd-sezeni>3000)pust()}}
     hral=h;
+    // ukázalo se hlášení o nečinnosti: poslech se zapne čerstvý, ať je po dlouhém tichu připravený
+    const ne=h&&(!!S.idleMsg);if(ne&&!necinny&&rec&&umi&&Date.now()-sezeni>3000){dopis();pust();nejdriv=0}necinny=ne;
     if(!chci()){if(rec)pust();return}
     const n=Date.now();
     if(!rec){if(n>=nejdriv)poslouchej();return}
