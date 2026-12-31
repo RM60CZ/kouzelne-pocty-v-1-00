@@ -751,7 +751,7 @@ function hlasPovely(text,des,sk,vse){
     // otázka „Vzdát hru?“ nebo „Ukončit?“: kdo dál diktuje výsledek (nebo řekne „pokračovat“), hraje dál. Skončit jde jen tlačítkem
     if($('modal').classList.contains('on')){const d=$('vzN')||$('qN');if(!d||!k.some(x=>/^\d$/.test(x)||x==='dal'))return;d.click();if($('modal').classList.contains('on'))return}
     lastAct=Date.now();
-    if(k[0]==='start'){startem=true;if(hlasStart())return;k=k.slice(1)}
+    if(k[0]==='start'){startem=true;hlasemOd=Date.now();if(hlasStart())return;k=k.slice(1)}
     k=k.filter(x=>x!=='start'&&x!=='dal');
     if(!k.length||!hraje())return;
     fronta.push({k,i:i0,st:stopy});jed()}
@@ -804,7 +804,7 @@ function hlasPovely(text,des,sk,vse){
   let mer=null,recOd=0,hluchy=0,hluchyT=0;
   function meric(){
     if(!chci()||!umi){if(mer){const m=mer;mer=null;clearInterval(m.t);m.st&&m.st.getTracks().forEach(t=>t.stop());m.ac&&m.ac.close().catch(()=>{})}recOd=0;if(!hraje())hluchy=0;return}
-    if(mer||!hraje()||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||!navigator.mediaDevices||!window.AudioContext)return;
+    if(mer||!hraje()||!slysi||Date.now()-sezeni<1500||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||!navigator.mediaDevices||!window.AudioContext)return;
     const m=mer={};
     navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{
       if(mer!==m){st.getTracks().forEach(t=>t.stop());return}
@@ -819,11 +819,11 @@ function hlasPovely(text,des,sk,vse){
         if(recOd&&n-recOd>2500){recOd=0;
           if(hluchy<3||n-hluchyT>10000){hluchy++;hluchyT=n;ladim('mluvení bez odezvy, zapínám znovu');dopis();pust();nejdriv=0;udrzuj()}}},50)
     }).catch(()=>{})}
-  function ukazZap(){if(!hraje())hluchy=0;const n=Date.now(),mlci=hraje()&&!document.hidden&&(porucha||chci()&&(hluchy||!(rec&&slysi)));if(!mlci)ticho=0;else if(!ticho)ticho=n;zb.hidden=!mlci||!(porucha||hluchy||n-ticho>700)}
+  function ukazZap(){if(!hraje())hluchy=0;const n=Date.now(),mlci=hraje()&&!document.hidden&&(porucha||chci()&&(hluchy||!(rec&&slysi)));if(!mlci)ticho=0;else if(!ticho)ticho=n;zb.hidden=!mlci||!(porucha||hluchy||n-ticho>(n-hralOd<2500?2000:700))}
   zb.onclick=()=>{zb.blur();if(porucha){b.onclick();return}dopis();pust();chyb=nejdriv=hluchy=recOd=0;if($('heard').textContent===ODPOJ)rekni('');udrzuj()};
   function poslouchej(){
     const r=rec=new SR(),od=Date.now();let chyba='';r.lang=jazyk;r.continuous=true;r.interimResults=true;r.maxAlternatives=3;
-    novyUsek(0);rozjel=mluvi=slysi=false;zivot=od;
+    novyUsek(0);sezeni=od;rozjel=mluvi=slysi=false;zivot=od;
     const ziju=()=>{zivot=Date.now()};
     r.onstart=()=>{rozjel=umi=slysi=true;ziju()};r.onaudiostart=()=>{slysi=true;ziju()};r.onaudioend=()=>{slysi=false};
     r.onspeechstart=()=>{mluvi=true;ziju()};r.onspeechend=()=>{mluvi=false;ziju()};
@@ -837,7 +837,13 @@ function hlasPovely(text,des,sk,vse){
       const ms=chyb?Math.min(300*2**chyb,5000):Date.now()-od>1000?0:300;
       nejdriv=Date.now()+ms;ladim('poslech skončil, zapínám znovu');setTimeout(udrzuj,ms)};
     try{r.start()}catch(_){pust();nejdriv=Date.now()+500}}
+  // Mezi zapnutím HLASu a startem hry bývá pauza a poslech mezitím mohl usnout: při startu se zapne čerstvý, aby první číslo nečekalo.
+  // (Kdo odstartoval hlasem, tomu poslech zjevně funguje a nepřerušuje se.)
+  let hral=false,hralOd=0,sezeni=0,hlasemOd=0;
   function udrzuj(){
+    const h=hraje();
+    if(h&&!hral){hralOd=Date.now();if(chci()){nejdriv=0;if(rec&&umi&&hralOd-hlasemOd>1500&&hralOd-sezeni>3000)pust()}}
+    hral=h;
     if(!chci()){if(rec)pust();return}
     const n=Date.now();
     if(!rec){if(n>=nejdriv)poslouchej();return}
@@ -851,6 +857,7 @@ function hlasPovely(text,des,sk,vse){
   const stav=()=>{b.disabled=zamek();const t=!on?'vypnuto':'zapnuto';b.setAttribute('aria-pressed',String(on));b.classList.toggle('ceka',!zmackl&&!hraje());const n=zmackl||hraje()?t:t+' ?';/* během hry je rozhodnuto, otazník zmizí */if(n!==popis){popis=n;b.innerHTML='<span>HLAS</span><small>'+n+'</small>'}
     if(!hraje())qPrvni=null;else if(!qPrvni)qPrvni=S.q;udrzuj();hlidejQ();meric();ukazZap()};
   setInterval(stav,200);
+  $('yes').addEventListener('click',()=>setTimeout(stav,0));// po stisku startu poslouchat hned
   function vypni(t){porucha=!!t;on=false;fronta=[];clearTimeout(klid);pust();rekni(t||'');stav()}
   b.hidden=false;jb.hidden=false;
   jb.onclick=()=>{jb.blur();jazyk=jazyk==='cs-CZ'?'sk-SK':'cs-CZ';try{localStorage.setItem('hlasJazyk',jazyk)}catch(_){}popisJazyka();pust();novyUsek(0);nejdriv=0;udrzuj()};
