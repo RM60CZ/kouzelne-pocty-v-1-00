@@ -672,7 +672,8 @@ const povely=(t,sk)=>{const J=sk?RECI.sk:RECI.cs;return t.toLowerCase().split(/[
   // po startu se hlas zapnout ani vypnout nedá (jen po poruše mikrofonu jde zkusit zapnout znovu)
   let porucha=false;
   const zamek=()=>!!(S&&S.started&&!S.done)&&!porucha;
-  const stav=()=>{b.disabled=zamek();const t=!on?'vypnuto':'zapnuto';b.setAttribute('aria-pressed',String(on));b.classList.toggle('ceka',!(!!(S&&S.started&&!S.done)));const n=!!(S&&S.started&&!S.done)?t:t+' ?';/* během hry je rozhodnuto, otazník zmizí */if(n!==popis){popis=n;b.innerHTML='<span>HLAS</span><small>'+n+'</small>'}};
+  let zmackl=false;/* po prvním zmáčknutí už neblikat, do nového otevření hry */
+  const stav=()=>{b.disabled=zamek();const t=!on?'vypnuto':'zapnuto';b.setAttribute('aria-pressed',String(on));b.classList.toggle('ceka',!zmackl&&!(!!(S&&S.started&&!S.done)));const n=!!(S&&S.started&&!S.done)?t:t+' ?';/* během hry je rozhodnuto, otazník zmizí */if(n!==popis){popis=n;b.innerHTML='<span>HLAS</span><small>'+n+'</small>'}};
   setInterval(stav,300);
   function vypni(t){porucha=!!t;on=false;stav();if(rec){rec.onend=null;rec.abort();rec=null}rekni(t||'')}
   // zaklad = první ještě neuzavřený úsek řeči, hotovo = kolik povelů „zpět“ a „smazat“ z něj už je provedeno
@@ -724,7 +725,7 @@ const povely=(t,sk)=>{const J=sk?RECI.sk:RECI.cs;return t.toLowerCase().split(/[
     rec.start()}
   b.hidden=false;jb.hidden=false;
   jb.onclick=()=>{jb.blur();jazyk=jazyk==='cs-CZ'?'sk-SK':'cs-CZ';try{localStorage.setItem('hlasJazyk',jazyk)}catch(_){}popisJazyka();if(on&&rec){rec.onend=null;rec.abort();poslouchej()}};
-  b.onclick=()=>{b.blur();if(zamek())return;porucha=false;if(on){vypni();return}on=true;stav();rekni('');poslouchej()};
+  b.onclick=()=>{b.blur();if(zamek())return;zmackl=true;porucha=false;if(on){vypni();return}on=true;stav();rekni('');poslouchej()};
   // jiná karta: mimo počítání se hlas vypne; během počítání se jen přestane poslouchat a po návratu pokračuje
   document.addEventListener('visibilitychange',()=>{if(!on)return;if(document.hidden){if(!zamek()){vypni();return}if(rec){rec.onend=null;rec.abort();rec=null}}else if(!rec)poslouchej()});
 })();
