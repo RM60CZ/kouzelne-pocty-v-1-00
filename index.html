@@ -637,9 +637,9 @@ function press(k){
 // ===== OVLÁDÁNÍ HLASEM: výsledek se diktuje po číslicích =====
 // slova pro hlas: čeština a slovenština jsou úplně oddělené, platí jen ta, která je zvolená přepínačem CZ / SK
 const RECI={
-  cs:{cisla:{nul:'0',nulka:'0',jedno:'1','jedničku':'1',dve:'2',dvojku:'2',trojku:'3','čtyry':'4','štyry':'4','čtyřku':'4','pětku':'5','šestku':'6','sedmičku':'7',vosum:'8',vosm:'8','osmičku':'8','devítku':'9',nula:'0',nulu:'0',zero:'0','zéro':'0','zíro':'0',ziro:'0',jedna:'1',jednu:'1',jeden:'1','jednička':'1',dva:'2','dvě':'2',dvojka:'2','tři':'3',trojka:'3','čtyři':'4','čtyřka':'4','pět':'5','pětka':'5','šest':'6','šestka':'6',sedm:'7',sedum:'7','sedmička':'7',sedmicka:'7',osm:'8',osum:'8','osmička':'8','devět':'9','devítka':'9',dvojnula:'00',trojnula:'000',dvoj:'00',troj:'000'},
+  cs:{cisla:{'ósm':'8',osn:'8',awesome:'8',nul:'0',nulka:'0',jedno:'1','jedničku':'1',dve:'2',dvojku:'2',trojku:'3','čtyry':'4','štyry':'4','čtyřku':'4','pětku':'5','šestku':'6','sedmičku':'7',vosum:'8',vosm:'8','osmičku':'8','devítku':'9',nula:'0',nulu:'0',zero:'0','zéro':'0','zíro':'0',ziro:'0',jedna:'1',jednu:'1',jeden:'1','jednička':'1',dva:'2','dvě':'2',dvojka:'2','tři':'3',trojka:'3','čtyři':'4','čtyřka':'4','pět':'5','pětka':'5','šest':'6','šestka':'6',sedm:'7',sedum:'7','sedmička':'7',sedmicka:'7',osm:'8',osum:'8','osmička':'8','devět':'9','devítka':'9',dvojnula:'00',trojnula:'000',dvoj:'00',troj:'000'},
     zpet:'vrať',smazat:'smazat|smaž|znovu',nevim:'nev[ií]m',vzdat:'vzdávám|vzdát',dal:'dál|pokračovat|pokračuju|pokračuji',start:'start',carka:'čárka|celá|celé|celých',nuly:'nuly|nul',vse:'vše|všechno',preslech:'z pět',povelZpet:'vrať',povelSmazat:'smazat'},
-  sk:{cisla:{nula:'0',nulu:'0',zero:'0','zéro':'0','zíro':'0',ziro:'0',jeden:'1',jedna:'1',jedno:'1',jednu:'1',jednotka:'1',dva:'2',dve:'2',dvojka:'2',tri:'3',trojka:'3','štyri':'4','štvorka':'4','päť':'5','päťka':'5','šesť':'6','šestka':'6',sedem:'7','sedmička':'7',osem:'8','osmička':'8','deväť':'9',deviatka:'9',
+  sk:{cisla:{awesome:'8',nula:'0',nulu:'0',zero:'0','zéro':'0','zíro':'0',ziro:'0',jeden:'1',jedna:'1',jedno:'1',jednu:'1',jednotka:'1',dva:'2',dve:'2',dvojka:'2',tri:'3',trojka:'3','štyri':'4','štvorka':'4','päť':'5','päťka':'5','šesť':'6','šestka':'6',sedem:'7','sedmička':'7',osem:'8','osmička':'8','deväť':'9',deviatka:'9',
     // časté tvary bez mäkčeňa či s inou samohláskou, ako ich rozpoznávanie niekedy zapíše
     'nulka':'0','nulku':'0','jednotku':'1','jedem':'1','dvaja':'2','dvoje':'2','dvojku':'2','dvje':'2','trí':'3','trojku':'3','styri':'4','štiri':'4','štyry':'4','šteri':'4','štvorku':'4','stvorka':'4','pät':'5','peť':'5','pet':'5','pať':'5','päťku':'5','patka':'5','pätka':'5','šest':'6','sesť':'6','sest':'6','šestku':'6','sestka':'6','sedm':'7','sedum':'7','sedmičku':'7','sedmicka':'7','osm':'8','osum':'8','ôsem':'8','osmičku':'8','osmicka':'8','devät':'9','devať':'9','devet':'9','ďeväť':'9','deviať':'9','deviatku':'9','devatka':'9',dvojnula:'00',trojnula:'000',dvoj:'00',troj:'000'},
     zpet:'vráť',smazat:'zmazať|zmaž|vymazať|vymaž|znova',nevim:'neviem',vzdat:'vzdávam|vzdať',dal:'ďalej|pokračovať|pokračujem',start:'štart',carka:'čiarka|celá|celé|celých|celej',nuly:'nuly|núl',vse:'všetko',preslech:'z päť',povelZpet:'vráť',povelSmazat:'zmazať'}};
@@ -647,7 +647,7 @@ const RECI={
 // vse=true: nevynechat nuly z „tisíc“
 function hlasPovely(text,des,sk,vse){
   const J=sk?RECI.sk:RECI.cs,je=(re,x)=>new RegExp('^('+re+')$').test(x);
-  let t=' '+String(text).toLowerCase().trim().replace(/[!?;:]/g,' ').replace(/\.+(\s|$)/g,' ')+' ';
+  let t=' '+String(text).toLowerCase().trim().replace(/(\d):00(?!\d)/g,'$1').replace(/[!?;:%+*=„“"()]/g,' ').replace(/(\d)(?:x|h|kč|ks)(?=[\s.,]|$)/g,'$1').replace(/\.+(\s|$)/g,' ')+' ';
   // „tisíc“ se nepočítá: prohlížeč z „291 tisíc“ sám udělá „291 000“ nebo „291000“, ty tři nuly se zahodí.
   // „jeden tisíc“ (přijde jako „1000“) zapíše 1. Nuly se diktují slovem „nula“ (nebo „trojnula“).
   if(!vse)t=t.replace(/(\d)(?:[ .\u00a0\u202f]000)+(?!\d)/g,'$1').replace(/(^|[^\d,.])([1-9]\d*?)(?:000)+(?!\d)/g,'$1$2');
@@ -713,6 +713,7 @@ function hlasPovely(text,des,sk,vse){
     videl=T;
     if(startem&&T[0]!=='start'){T=['start',...T];nF++}
     ladim((zb?'slyším „':'hotovo „')+syrove.trim()+'“ → '+(T.join(' ')||'nic'));
+    if(!zb&&!T.length&&hraje()&&syrove.trim()&&syrove.trim().split(/\s+/).length<3&&!$('modal').classList.contains('on'))napis('Tomu nerozumím, řekni to znovu.');
     zpracuj(T,nF,!zb);
     if(!zb)novyUsek(e.results.length)}
   // nF = kolik povelů od začátku už prohlížeč uzavřel, vse = uzavřel (nebo už dlouho nemění) všechno
@@ -797,15 +798,36 @@ function hlasPovely(text,des,sk,vse){
   function dopis(){if(videl.length)zpracuj(startem&&videl[0]!=='start'?['start',...videl]:videl,0,true);novyUsek(0)}
   // ZAPNOUT vedle čísel: ukáže se jen během počítání, když hra zjistí, že hlas zrovna neposlouchá (krátké přepnutí do 0,7 s se neukazuje)
   let slysi=false,ticho=0;const zb=$('zapb');
-  function ukazZap(){const n=Date.now(),mlci=hraje()&&!document.hidden&&(porucha||chci()&&!(rec&&slysi));if(!mlci)ticho=0;else if(!ticho)ticho=n;zb.hidden=!mlci||!(porucha||n-ticho>700)}
-  zb.onclick=()=>{zb.blur();if(porucha){b.onclick();return}dopis();pust();chyb=nejdriv=0;if($('heard').textContent===ODPOJ)rekni('');udrzuj()};
+  // Prohlížeč někdy tvrdí, že poslouchá, a přitom nic nevrací. Proto se vedle toho měří hlasitost mikrofonu (nic se nenahrává):
+  // mluví-li někdo a do 2,5 s nepřijde žádné slovo, hra je „hluchá“ – ukáže ZAPNOUT a poslech zkusí spustit znovu.
+  // Na mobilu ne, tam by si měření a rozpoznávání mikrofon braly navzájem.
+  let mer=null,recOd=0,hluchy=0,hluchyT=0;
+  function meric(){
+    if(!chci()||!umi){if(mer){const m=mer;mer=null;clearInterval(m.t);m.st&&m.st.getTracks().forEach(t=>t.stop());m.ac&&m.ac.close().catch(()=>{})}recOd=0;if(!hraje())hluchy=0;return}
+    if(mer||!hraje()||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||!navigator.mediaDevices||!window.AudioContext)return;
+    const m=mer={};
+    navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{
+      if(mer!==m){st.getTracks().forEach(t=>t.stop());return}
+      m.st=st;const ac=m.ac=new AudioContext(),an=ac.createAnalyser(),B=new Float32Array(an.fftSize=2048);ac.createMediaStreamSource(st).connect(an);ac.resume().catch(()=>{});
+      let sum=0,klidne=.004,hlasite=[];
+      m.t=setInterval(()=>{an.getFloatTimeDomainData(B);let e=0;for(const x of B)e+=x*x;sum=Math.sqrt(e/B.length);
+        // klidne = šum místnosti, pomalu se přizpůsobuje; hlas musí být výrazně nad ním aspoň 0,2 s
+        const nad=sum>Math.max(.012,klidne*3);klidne+=(sum-klidne)*(sum<klidne?.2:.004);
+        hlasite.push(nad);if(hlasite.length>12)hlasite.shift();
+        const n=Date.now();
+        if(!recOd&&slysi&&n-zivot>300&&hlasite.filter(Boolean).length>=4){recOd=n;hlasite=[]}
+        if(recOd&&n-recOd>2500){recOd=0;
+          if(hluchy<3||n-hluchyT>10000){hluchy++;hluchyT=n;ladim('mluvení bez odezvy, zapínám znovu');dopis();pust();nejdriv=0;udrzuj()}}},50)
+    }).catch(()=>{})}
+  function ukazZap(){if(!hraje())hluchy=0;const n=Date.now(),mlci=hraje()&&!document.hidden&&(porucha||chci()&&(hluchy||!(rec&&slysi)));if(!mlci)ticho=0;else if(!ticho)ticho=n;zb.hidden=!mlci||!(porucha||hluchy||n-ticho>700)}
+  zb.onclick=()=>{zb.blur();if(porucha){b.onclick();return}dopis();pust();chyb=nejdriv=hluchy=recOd=0;if($('heard').textContent===ODPOJ)rekni('');udrzuj()};
   function poslouchej(){
     const r=rec=new SR(),od=Date.now();let chyba='';r.lang=jazyk;r.continuous=true;r.interimResults=true;r.maxAlternatives=3;
     novyUsek(0);rozjel=mluvi=slysi=false;zivot=od;
     const ziju=()=>{zivot=Date.now()};
     r.onstart=()=>{rozjel=umi=slysi=true;ziju()};r.onaudiostart=()=>{slysi=true;ziju()};r.onaudioend=()=>{slysi=false};
     r.onspeechstart=()=>{mluvi=true;ziju()};r.onspeechend=()=>{mluvi=false;ziju()};
-    r.onresult=e=>{ziju();slysi=rozjel=true;mluvi=false;chyb=0;if($('heard').textContent===ODPOJ)rekni('');vysledky(e)};
+    r.onresult=e=>{ziju();slysi=rozjel=true;recOd=hluchy=0;mluvi=false;chyb=0;if($('heard').textContent===ODPOJ)rekni('');vysledky(e)};
     r.onerror=e=>{const x=chyba=e.error;ladim('chyba: '+x);
       if(x==='not-allowed'||x==='service-not-allowed')vypni('Mikrofon není povolený.');
       else if(x==='language-not-supported')vypni('Prohlížeč tuhle řeč neumí rozpoznávat.');
@@ -827,7 +849,7 @@ function hlasPovely(text,des,sk,vse){
   let porucha=false,zmackl=false;/* zmackl: po prvním zmáčknutí už neblikat, do nového otevření hry */
   const zamek=()=>hraje()&&!porucha;
   const stav=()=>{b.disabled=zamek();const t=!on?'vypnuto':'zapnuto';b.setAttribute('aria-pressed',String(on));b.classList.toggle('ceka',!zmackl&&!hraje());const n=zmackl||hraje()?t:t+' ?';/* během hry je rozhodnuto, otazník zmizí */if(n!==popis){popis=n;b.innerHTML='<span>HLAS</span><small>'+n+'</small>'}
-    if(!hraje())qPrvni=null;else if(!qPrvni)qPrvni=S.q;udrzuj();hlidejQ();ukazZap()};
+    if(!hraje())qPrvni=null;else if(!qPrvni)qPrvni=S.q;udrzuj();hlidejQ();meric();ukazZap()};
   setInterval(stav,200);
   function vypni(t){porucha=!!t;on=false;fronta=[];clearTimeout(klid);pust();rekni(t||'');stav()}
   b.hidden=false;jb.hidden=false;
