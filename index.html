@@ -244,6 +244,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 @media(max-width:420px){.seg button{padding:8px 9px;font-size:14px}.key{min-height:52px}}
 .top #micb[hidden],.heard[hidden]{display:none}.top #micb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;min-height:48px;min-width:92px;padding:2px 12px;font-size:16px}#micb small{font-size:12px;text-transform:uppercase}
 #micb span{font-weight:800;letter-spacing:.24em;padding-left:.24em}
+.play>.panel:last-child{position:relative}.zapb{position:absolute;left:6px;top:6px;z-index:4;display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:7px 10px;border:0;border-radius:12px;background:#c62f3a;color:#fff;font:800 14px Nunito,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3)}.zapb span{font-size:11px;letter-spacing:.12em}.zapb[hidden]{display:none}@media(max-width:760px){.zapb{left:4px;top:4px;padding:6px 5px;font-size:11px}.zapb span{font-size:9px}}
 #micb.ceka small{animation:ceka 1.6s ease-in-out infinite}@keyframes ceka{50%{opacity:.25}}
 .top #jazykb[hidden]{display:none}.top #jazykb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;min-height:48px;min-width:52px;padding:2px 10px;font-size:16px;font-weight:800;background:transparent}
 /* Souboj nahoře a CZ/SK pod ním, hned vedle sloupce 10 dní zpět / Dnes */
@@ -322,6 +323,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
       </div>
     </div>
     <div class="panel">
+      <button class="zapb" id="zapb" type="button" hidden><span>HLAS</span>ZAPNOUT</button>
       <div class="task" id="task" aria-live="polite"></div>
       <div class="pad" id="pad"></div>
     </div>
@@ -790,16 +792,20 @@ function hlasPovely(text,des,sk,vse){
   // Proto se vždycky zapne znovu a hlídá se, jestli žije; vypne se sám jen tehdy, když mikrofon opravdu nejde.
   let rec=null,rozjel=false,umi=false,mluvi=false,zivot=0,chyb=0,nejdriv=0;
   const ODPOJ='Hlas se znovu připojuje, zatím piš na klávesnici.';
-  function pust(){if(!rec)return;const r=rec;rec=null;r.onend=r.onresult=r.onerror=r.onstart=r.onspeechstart=r.onspeechend=r.onaudiostart=null;try{r.abort()}catch(_){}}
+  function pust(){if(!rec)return;const r=rec;rec=null;r.onend=r.onresult=r.onerror=r.onstart=r.onspeechstart=r.onspeechend=r.onaudiostart=r.onaudioend=null;try{r.abort()}catch(_){}}
   // co už bylo slyšet a prohlížeč větu neuzavřel, se před novým zapnutím dopíše
   function dopis(){if(videl.length)zpracuj(startem&&videl[0]!=='start'?['start',...videl]:videl,0,true);novyUsek(0)}
+  // ZAPNOUT vedle čísel: ukáže se jen během počítání, když hra zjistí, že hlas zrovna neposlouchá (krátké přepnutí do 0,7 s se neukazuje)
+  let slysi=false,ticho=0;const zb=$('zapb');
+  function ukazZap(){const n=Date.now(),mlci=hraje()&&!document.hidden&&(porucha||chci()&&!(rec&&slysi));if(!mlci)ticho=0;else if(!ticho)ticho=n;zb.hidden=!mlci||!(porucha||n-ticho>700)}
+  zb.onclick=()=>{zb.blur();if(porucha){b.onclick();return}dopis();pust();chyb=nejdriv=0;if($('heard').textContent===ODPOJ)rekni('');udrzuj()};
   function poslouchej(){
     const r=rec=new SR(),od=Date.now();let chyba='';r.lang=jazyk;r.continuous=true;r.interimResults=true;r.maxAlternatives=3;
-    novyUsek(0);rozjel=mluvi=false;zivot=od;
+    novyUsek(0);rozjel=mluvi=slysi=false;zivot=od;
     const ziju=()=>{zivot=Date.now()};
-    r.onstart=()=>{rozjel=umi=true;ziju()};r.onaudiostart=ziju;
+    r.onstart=()=>{rozjel=umi=slysi=true;ziju()};r.onaudiostart=()=>{slysi=true;ziju()};r.onaudioend=()=>{slysi=false};
     r.onspeechstart=()=>{mluvi=true;ziju()};r.onspeechend=()=>{mluvi=false;ziju()};
-    r.onresult=e=>{ziju();mluvi=false;chyb=0;if($('heard').textContent===ODPOJ)rekni('');vysledky(e)};
+    r.onresult=e=>{ziju();slysi=rozjel=true;mluvi=false;chyb=0;if($('heard').textContent===ODPOJ)rekni('');vysledky(e)};
     r.onerror=e=>{const x=chyba=e.error;ladim('chyba: '+x);
       if(x==='not-allowed'||x==='service-not-allowed')vypni('Mikrofon není povolený.');
       else if(x==='language-not-supported')vypni('Prohlížeč tuhle řeč neumí rozpoznávat.');
@@ -821,7 +827,7 @@ function hlasPovely(text,des,sk,vse){
   let porucha=false,zmackl=false;/* zmackl: po prvním zmáčknutí už neblikat, do nového otevření hry */
   const zamek=()=>hraje()&&!porucha;
   const stav=()=>{b.disabled=zamek();const t=!on?'vypnuto':'zapnuto';b.setAttribute('aria-pressed',String(on));b.classList.toggle('ceka',!zmackl&&!hraje());const n=zmackl||hraje()?t:t+' ?';/* během hry je rozhodnuto, otazník zmizí */if(n!==popis){popis=n;b.innerHTML='<span>HLAS</span><small>'+n+'</small>'}
-    if(!hraje())qPrvni=null;else if(!qPrvni)qPrvni=S.q;udrzuj();hlidejQ()};
+    if(!hraje())qPrvni=null;else if(!qPrvni)qPrvni=S.q;udrzuj();hlidejQ();ukazZap()};
   setInterval(stav,200);
   function vypni(t){porucha=!!t;on=false;fronta=[];clearTimeout(klid);pust();rekni(t||'');stav()}
   b.hidden=false;jb.hidden=false;
@@ -1029,7 +1035,7 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
 <li>Když se spleteš, bručoun hodí kouli na šaška. Výsledek oprav a zkus to znovu.</li>
 <li><b>Půlík</b> dělí i se zbytkem. V nastavení se volí 0–4 desetinná místa: výsledek se spočítá jen na tolik míst a dál se nepočítá, nic se nezaokrouhluje (2 : 3 na 2 místa = 0,66). Při 0 místech se píše jen celá část (17 : 5 = 3). Od 1 místa je na klávesnici desetinná čárka.</li>
 <li>Do výsledku se dá klepnout a opravit jen část: <b>⌫</b> smaže číslici před kurzorem, <b>C</b> smaže celý výsledek.</li>
-<li><b>Hlas:</b> výsledek se dá i nadiktovat. Před startem bliká na tlačítku <b>HLAS</b> nápis <b>VYPNUTO ?</b>. Chceš-li počítat hlasem, klikni na něj a povol mikrofon; tlačítko zmodrá a bliká <b>ZAPNUTO ?</b>. Po startu otazník zmizí a volba už nejde změnit. Po startu hra píše číslice. Druhým kliknutím se vypne. Zapnout nebo vypnout jde jen před startem: během počítání je tlačítko zamčené a platí to, co bylo nastavené.<ul><li><b>start</b> – začne koulovačka (řekni jen to jedno slovo)</li><li>číslice říkej po jedné, třeba <b>dva, sedm, šest</b>; víc nul i jako <b>tři nuly</b>, <b>dvoj</b> nebo <b>dvojnula</b> (00), <b>troj</b> nebo <b>trojnula</b> (000)</li><li>ostatní slova hra přeskočí, takže můžeš říkat i řády (<b>358 milionů</b> zapíše 358); všechny číslice ale musíš vyslovit, i nuly</li><li>nuly na úplném začátku čísla se nezapisují</li><li>u dělení s desetinným číslem řekni <b>čárka</b>, <b>celá</b>, <b>celé</b> nebo <b>celých</b></li><li><b>vrať</b> – smaže jednu číslici vlevo od kurzoru, pokaždé když ho řekneš</li><li><b>smazat</b> – smaže celý výsledek, i ten červený a špatný</li><li><b>nevím</b> – totéž co tlačítko NEVÍM</li><li><b>vzdávám</b> – ukáže otázku, jestli hru opravdu vzdát; potvrdit se dá jen tlačítkem. Kdo chce hrát dál, řekne <b>pokračovat</b> nebo rovnou výsledek</li><li>celý výsledek se dá říct znovu, nahradí to, co je rozepsané</li><li>když vypadne spojení, hlas se zapne znovu sám</li><li><b>CZ / SK</b> – tlačítko vedle: jestli hra poslouchá česky, nebo slovensky. Poprvé je CZ a volba se pamatuje. Mění se jen to, co hra poslouchá, texty zůstávají česky</li><li>po přepnutí na <b>SK</b> platí jen slovenská slova: <b>štyri, päť, čiarka</b> (nebo <b>celá, celé, celých</b>)<b>, vráť, zmazať, neviem</b>, <b>štart</b></li></ul>Hlas funguje nejlépe v Chromu a Edge.</li>
+<li><b>Hlas:</b> výsledek se dá i nadiktovat. Před startem bliká na tlačítku <b>HLAS</b> nápis <b>VYPNUTO ?</b>. Chceš-li počítat hlasem, klikni na něj a povol mikrofon; tlačítko zmodrá a bliká <b>ZAPNUTO ?</b>. Po startu otazník zmizí a volba už nejde změnit. Po startu hra píše číslice. Druhým kliknutím se vypne. Zapnout nebo vypnout jde jen před startem: během počítání je tlačítko zamčené a platí to, co bylo nastavené.<ul><li><b>start</b> – začne koulovačka (řekni jen to jedno slovo)</li><li>číslice říkej po jedné, třeba <b>dva, sedm, šest</b>; víc nul i jako <b>tři nuly</b>, <b>dvoj</b> nebo <b>dvojnula</b> (00), <b>troj</b> nebo <b>trojnula</b> (000)</li><li>ostatní slova hra přeskočí, takže můžeš říkat i řády (<b>358 milionů</b> zapíše 358); všechny číslice ale musíš vyslovit, i nuly</li><li>nuly na úplném začátku čísla se nezapisují</li><li>u dělení s desetinným číslem řekni <b>čárka</b>, <b>celá</b>, <b>celé</b> nebo <b>celých</b></li><li><b>vrať</b> – smaže jednu číslici vlevo od kurzoru, pokaždé když ho řekneš</li><li><b>smazat</b> – smaže celý výsledek, i ten červený a špatný</li><li><b>nevím</b> – totéž co tlačítko NEVÍM</li><li><b>vzdávám</b> – ukáže otázku, jestli hru opravdu vzdát; potvrdit se dá jen tlačítkem. Kdo chce hrát dál, řekne <b>pokračovat</b> nebo rovnou výsledek</li><li>celý výsledek se dá říct znovu, nahradí to, co je rozepsané</li><li>když hlas na chvíli vypadne, zapne se znovu sám. Trvá-li to déle, objeví se vedle čísel červené tlačítko <b>ZAPNOUT</b>: klikni na něj a počítej dál</li><li><b>CZ / SK</b> – tlačítko vedle: jestli hra poslouchá česky, nebo slovensky. Poprvé je CZ a volba se pamatuje. Mění se jen to, co hra poslouchá, texty zůstávají česky</li><li>po přepnutí na <b>SK</b> platí jen slovenská slova: <b>štyri, päť, čiarka</b> (nebo <b>celá, celé, celých</b>)<b>, vráť, zmazať, neviem</b>, <b>štart</b></li></ul>Hlas funguje nejlépe v Chromu a Edge.</li>
 <li>Tlačítko <b>NEVÍM</b> ukáže výsledek, ale šašek přijde o život a příklad se počítá jako chyba.</li>
 <li>Za každý příklad spočítaný napoprvé dostaneš <b>hvězdičku</b>: při 15 příkladech zlatou ${hz(15)}, při 10 stříbrnou ${hz(10)} a při 5 jen obrys ${hz(5)}. Výsledky se pro každý počet vedou zvlášť.</li>
 <li><b>Životy šaška:</b> při 5 příkladech má 3, při 10 má 6 a při 15 má 8. Když o všechny přijde, vzdá se.</li>
