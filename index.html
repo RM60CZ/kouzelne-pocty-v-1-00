@@ -643,6 +643,10 @@ const RECI={
 function hlasPovely(text,des,sk){
   const J=sk?RECI.sk:RECI.cs,je=(re,x)=>new RegExp('^('+re+')$').test(x);
   let t=' '+String(text).toLowerCase().trim().replace(/[!?;:]/g,' ').replace(/\.+(\s|$)/g,' ')+' ';
+  // „tisíc“ se nepočítá: prohlížeč z „291 tisíc“ sám udělá „291 000“ nebo „291000“, ty tři nuly se zahodí.
+  // Samotné „tisíc“ (přijde jako „1000“) nedělá nic. Nuly se diktují slovem „nula“ (nebo „trojnula“).
+  if(/^ 1[ .\u00a0\u202f]?000 $/.test(t))return[];
+  t=t.replace(/(\d)(?:[ .\u00a0\u202f]000)+(?!\d)/g,'$1').replace(/(^|[^\d,.])([1-9]\d*?)(?:000)+(?!\d)/g,'$1$2');
   if(new RegExp(' ('+J.nevim+') ').test(t))return['nevim'];
   // „start“ platí jen řečeno samotné, aby hru nespustilo povídání
   if(new RegExp('^ ('+J.start+') $').test(t))return['start'];
