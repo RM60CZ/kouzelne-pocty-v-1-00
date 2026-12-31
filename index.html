@@ -1300,7 +1300,7 @@ function zStav(){const jm=zSlozka(),e=$('zstav'),h=$('zkam');
 // bez uživatelů i výsledků se nezapisuje, aby prázdný stav nepřepsal dobrou zálohu
 async function zZapis(vzdy){if(zPise||!await zSmi(false))return false;
   const d=zData();if(!Object.keys(d).some(k=>/-(stars\d*|train|sets|log)$/.test(k))&&!DEV.kids.length)return false;
-  const t=JSON.stringify(d);if(!vzdy&&t===zMinule)return true;zPise=true;
+  const t=zDen(new Date())+JSON.stringify(d);/* nový den = nový soubor, i když se data nezměnila */if(!vzdy&&t===zMinule)return true;zPise=true;
   try{const h=await zDir.getFileHandle('kouzelne-pocty-zaloha-'+zDen(new Date())+'.json',{create:true}),w=await h.createWritable();
     await w.write(JSON.stringify({zaloha:'kouzelne-pocty',cas:new Date().toISOString(),data:d}));await w.close();zMinule=t;return true}
   catch(_){return false}finally{zPise=false}}
