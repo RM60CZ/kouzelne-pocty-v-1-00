@@ -241,6 +241,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 @media(max-width:420px){.seg button{padding:8px 9px;font-size:14px}.key{min-height:52px}}
 .top #micb[hidden],.heard[hidden]{display:none}.top #micb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;min-height:48px;min-width:92px;padding:2px 12px;font-size:16px}#micb small{font-size:12px}
 #micb.ceka small{animation:ceka 1.6s ease-in-out infinite}@keyframes ceka{50%{opacity:.25}}
+.top #jazykb[hidden]{display:none}.top #jazykb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;min-height:48px;min-width:52px;padding:2px 10px;font-size:16px;font-weight:800;background:transparent}
 .top #micb[aria-pressed=false]{background:transparent}
 .top #micb[aria-pressed=true],.top #micb[aria-pressed=true]:hover{background:var(--blue);border-color:var(--blue);color:#fff}.heard{margin:4px 0;font-weight:800;color:var(--muted)}
 </style>
@@ -253,6 +254,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
     <button class="endb listb helpb" id="helpb">Jak hrát?</button>
     <button class="endb listb" id="soubojb" hidden title="Přepne na Souboj a hned vytvoří kód hry">Souboj</button>
     <button class="endb listb" id="micb" type="button" aria-pressed="false" title="Ovládání hlasem. Prohlížeč může zvuk posílat k rozpoznání na servery svého výrobce." hidden><span>🎤 Hlas</span><small>vypnuto</small></button>
+     <button class="endb listb" id="jazykb" type="button" title="Jakou řeč hra poslouchá: češtinu, nebo slovenštinu" hidden>CZ</button>
     <div class="seg themes" id="theme" role="group" aria-label="Vzhled"><button data-t="light" aria-label="Světlý režim" title="Světlý režim">☀️</button><button data-t="dark" aria-label="Tmavý režim" title="Tmavý režim">🌙</button></div>
     <button class="endb vysb" id="vysb">VÝSLEDKY</button>
     <button class="endb" id="endb">NOVÁ HRA</button>
@@ -612,30 +614,35 @@ function press(k){
 }
 
 // ===== OVLÁDÁNÍ HLASEM: výsledek se diktuje po číslicích =====
-const CISLA={nula:'0',nulu:'0',jedna:'1','jednu':'1','jeden':'1','jednička':'1',dva:'2','dvě':'2',dvojka:'2','tři':'3','trojka':'3','čtyři':'4','čtyřka':'4','pět':'5','pětka':'5','šest':'6','šestka':'6',sedm:'7',sedum:'7',sedmička:'7',sedmicka:'7',osm:'8',osum:'8',osmička:'8','devět':'9','devítka':'9',dvojnula:'00',trojnula:'000',dvoj:'00',troj:'000'};
+// slova pro hlas: čeština a slovenština jsou úplně oddělené, platí jen ta, která je zvolená přepínačem CZ / SK
+const RECI={
+  cs:{cisla:{nula:'0',nulu:'0',jedna:'1',jednu:'1',jeden:'1','jednička':'1',dva:'2','dvě':'2',dvojka:'2','tři':'3',trojka:'3','čtyři':'4','čtyřka':'4','pět':'5','pětka':'5','šest':'6','šestka':'6',sedm:'7',sedum:'7','sedmička':'7',sedmicka:'7',osm:'8',osum:'8','osmička':'8','devět':'9','devítka':'9',dvojnula:'00',trojnula:'000',dvoj:'00',troj:'000'},
+    zpet:'zpět|zpátky|spět|zpet|zpěd|vzpět|zpěv|vrať',smazat:'smazat|smaž|znovu',nevim:'nev[ií]m',start:'start',carka:'čárka|celá|celých',nuly:'nuly|nul',vse:'vše|všechno',preslech:'z pět',povelZpet:'zpět',povelSmazat:'smazat'},
+  sk:{cisla:{nula:'0',nulu:'0',jeden:'1',jedna:'1',jedno:'1',jednu:'1',jednotka:'1',dva:'2',dve:'2',dvojka:'2',tri:'3',trojka:'3','štyri':'4','štvorka':'4','päť':'5','päťka':'5','šesť':'6','šestka':'6',sedem:'7','sedmička':'7',osem:'8','osmička':'8','deväť':'9',deviatka:'9',dvojnula:'00',trojnula:'000',dvoj:'00',troj:'000'},
+    zpet:'späť|naspäť|vráť',smazat:'zmazať|zmaž|vymazať|vymaž|znova',nevim:'neviem',start:'štart',carka:'čiarka|celá|celé|celých|celej',nuly:'nuly|núl',vse:'všetko',preslech:'z päť',povelZpet:'späť',povelSmazat:'zmazať'}};
 // z rozpoznané věty udělá povely pro hru; bere jen číslice a povely, ostatní slova (miliarda, milion, tisíc…) přeskočí
-function hlasPovely(text,des){
+function hlasPovely(text,des,sk){
+  const J=sk?RECI.sk:RECI.cs,je=(re,x)=>new RegExp('^('+re+')$').test(x);
   let t=' '+String(text).toLowerCase().trim().replace(/[!?;:]/g,' ').replace(/\.+(\s|$)/g,' ')+' ';
-  if(/ nev[ií]m /.test(t))return['nevim'];
-  // „zpět“ smaže číslici vlevo od kurzoru, „smazat“ celý výsledek; víc povelů v jedné větě se provede po řadě
-  const cmd=povely(t);
+  if(new RegExp(' ('+J.nevim+') ').test(t))return['nevim'];
   // „start“ platí jen řečeno samotné, aby hru nespustilo povídání
-  if(/^ start $/.test(t))return['start'];
-  t=des?t.replace(/ (čárka|celá|celých) /g,' , ').replace(/(\d)\.(\d)/g,'$1,$2'):t.replace(/(\d)[.,](?=\d)/g,'$1');
+  if(new RegExp('^ ('+J.start+') $').test(t))return['start'];
+  t=des?t.replace(new RegExp(' ('+J.carka+') ','g'),' , ').replace(/(\d)\.(\d)/g,'$1,$2'):t.replace(/(\d)[.,](?=\d)/g,'$1');
   // „dvoj nula“ rozdělené na dvě slova je pořád jen „dvojnula“
   t=t.replace(/ (dvoj|troj) nul[ay](?= )/g,' $1');
-  t=t.replace(/ z pět(?= )/g,' zpět').replace(/(zpět|zpátky|spět|zpet|zpěd|vzpět|zpěv),/g,'$1 ');
+  t=t.replace(new RegExp(' '+J.preslech+'(?= )','g'),' '+J.povelZpet).replace(new RegExp('('+J.zpet+'|'+J.smazat+'),','g'),'$1 ');
   const w=t.replace(/,/g,des?' , ':' ').split(/[\s\u00a0-]+/).filter(Boolean),out=[];
   for(let i=0;i<w.length;i++){
-    const x=w[i],d=/^\d+$/.test(x)?x:CISLA[x],dalsi=w[i+1]||'';
+    const x=w[i],d=/^\d+$/.test(x)?x:Object.hasOwn(J.cisla,x)?J.cisla[x]:'',dalsi=w[i+1]||'';
+    // „zpět“ smaže číslici vlevo od kurzoru, „smazat“ celý výsledek; víc povelů v jedné větě se provede po řadě
+    if(je(J.zpet,x))out.push('del');
+    else if(je(J.smazat,x)){out.push('clr');if(je(J.vse,dalsi))i++}
     // „dvě nuly“, „3 nuly“: tolik nul za sebou
-    if(/^(zpět|zpátky|spět|zpet|zpěd|vzpět|zpěv)$/.test(x))out.push('del');
-    else if(/^(smazat|smaž|znovu)$/.test(x)){out.push('clr');if(/^(vše|všechno)$/.test(dalsi))i++}
-    else if(d&&d.length===1&&+d>1&&/^(nuly|nul)$/.test(dalsi)){out.push(...'0'.repeat(+d));i++}
+    else if(d&&d.length===1&&+d>1&&je(J.nuly,dalsi)){out.push(...'0'.repeat(+d));i++}
     else if(d)out.push(...d);
     else if(x===','&&des)out.push(',')}
   return out}
-const povely=t=>t.toLowerCase().replace(/(^| )z pět(?![a-zá-ž])/g,'$1zpět').split(/[^a-zá-ž]+/).map(x=>/^(zpět|zpátky|spět|zpet|zpěd|vzpět|zpěv)$/.test(x)?'del':/^(smazat|smaž|znovu)$/.test(x)?'clr':null).filter(Boolean);
+const povely=(t,sk)=>{const J=sk?RECI.sk:RECI.cs;return t.toLowerCase().replace(new RegExp('(^| )'+J.preslech+'(?![a-zá-ž])','g'),'$1'+J.povelZpet).split(/[^a-zá-ž]+/).map(x=>new RegExp('^('+J.zpet+')$').test(x)?'del':new RegExp('^('+J.smazat+')$').test(x)?'clr':null).filter(Boolean)};
 (function(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$('micb');if(!SR)return;
   let on=false,rec=null;
@@ -648,6 +655,11 @@ const povely=t=>t.toLowerCase().replace(/(^| )z pět(?![a-zá-ž])/g,'$1zpět').
   function vypni(t){on=false;stav();if(rec){rec.onend=null;rec.abort();rec=null}rekni(t||'')}
   // zaklad = první ještě neuzavřený úsek řeči, hotovo = kolik povelů „zpět“ a „smazat“ z něj už je provedeno
   let zaklad=0,hotovo=0,ceka=0,videno=0;
+  // řeč rozpoznávání: čeština nebo slovenština; volba se pamatuje a platí v Počtech i v Souboji
+  const jb=$('jazykb'),sk=()=>jazyk==='sk-SK';
+  let jazyk='cs-CZ';try{if(localStorage.getItem('hlasJazyk')==='sk-SK')jazyk='sk-SK'}catch(_){}
+  const popisJazyka=()=>{jb.innerHTML=jazyk==='sk-SK'?'SK':'CZ'};
+  popisJazyka();
   // zkušební výpis toho, co prohlížeč slyší: jen na adrese s ?hlas=test
   const LADENI=/[?&]hlas=test/.test(location.search);
   function ladim(e){let p=document.getElementById('hlaslog');
@@ -656,21 +668,21 @@ const povely=t=>t.toLowerCase().replace(/(^| )z pět(?![a-zá-ž])/g,'$1zpět').
     p.textContent=(p.textContent+'\n'+new Date().toLocaleTimeString('cs-CZ')+' '+r+' | provedeno '+hotovo).split('\n').slice(-12).join('\n')}
   function vysledky(e){
     let j=zaklad;
-    for(;j<e.results.length&&e.results[j].isFinal;j++){const t=e.results[j][0].transcript.trim(),uz=Math.min(povely(t).length,hotovo);hotovo-=uz;slysim(t,uz)}
+    for(;j<e.results.length&&e.results[j].isFinal;j++){const t=e.results[j][0].transcript.trim(),uz=Math.min(povely(t,sk()).length,hotovo);hotovo-=uz;slysim(t,uz)}
     zaklad=j;
     let zbytek='';for(;j<e.results.length;j++)zbytek+=' '+e.results[j][0].transcript;
     // když prohlížeč větu uzavře s méně povely, než průběžně ukazoval, nesmí přebytek spolknout další „zpět“
     if(!zbytek)hotovo=0;
-    const c=povely(zbytek);videno=c.length;
+    const c=povely(zbytek,sk());videno=c.length;
     // prohlížeč občas slovo z rozpracované věty zase ubere: když to tak zůstane, počítá se od nižšího čísla, aby další „zpět“ nezapadlo
     if(videno>=hotovo){clearTimeout(ceka);ceka=0}else if(!ceka)ceka=setTimeout(()=>{ceka=0;hotovo=Math.min(hotovo,videno)},700);
     if(LADENI)ladim(e);
-    if(c.length>hotovo){const n=c.slice(hotovo);hotovo=c.length;slysim(n.map(x=>x==='del'?'zpět':'smazat').join(' '),0)}}
+    if(c.length>hotovo){const n=c.slice(hotovo);hotovo=c.length;const J=sk()?RECI.sk:RECI.cs;slysim(n.map(x=>x==='del'?J.povelZpet:J.povelSmazat).join(' '),0)}}
   // povel řečený, zatímco letí koule, se neztratí: počká, až hra zase reaguje
   function proved(x,pokus){if(busy&&(x==='del'||x==='clr')&&!(pokus>40)){setTimeout(()=>proved(x,(pokus||0)+1),150);return}press(x)}
   function slysim(text,uz){
     if($('gate').classList.contains('on')||$('modal').classList.contains('on'))return;
-    let k=hlasPovely(text,decOn());
+    let k=hlasPovely(text,decOn(),sk());
     if(k)k=k.filter(x=>x!=='del'&&x!=='clr'||uz--<=0);
     if(!k||!k.length){return}
     lastAct=Date.now();
@@ -682,13 +694,14 @@ const povely=t=>t.toLowerCase().replace(/(^| )z pět(?![a-zá-ž])/g,'$1zpět').
       if(n>zbyva)return}
     k.forEach(x=>proved(x))}
   function poslouchej(){
-    rec=new SR();rec.lang='cs-CZ';rec.continuous=true;rec.interimResults=true;zaklad=hotovo=0;
+    rec=new SR();rec.lang=jazyk;rec.continuous=true;rec.interimResults=true;zaklad=hotovo=0;
     rec.onresult=vysledky;
     rec.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted')vypni(e.error==='not-allowed'?'Mikrofon není povolený.':'Rozpoznávání řeči teď nefunguje.')};
     // prohlížeč poslouchání po chvíli sám ukončí, proto se spouští znovu
     rec.onend=()=>{if(on)setTimeout(()=>{if(on)poslouchej()},300)};
     rec.start()}
-  b.hidden=false;
+  b.hidden=false;jb.hidden=false;
+  jb.onclick=()=>{jb.blur();jazyk=jazyk==='cs-CZ'?'sk-SK':'cs-CZ';try{localStorage.setItem('hlasJazyk',jazyk)}catch(_){}popisJazyka();if(on&&rec){rec.onend=null;rec.abort();poslouchej()}};
   b.onclick=()=>{b.blur();if(on){vypni();return}on=true;stav();rekni('');poslouchej()};
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)vypni()});
 })();
@@ -891,7 +904,7 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
 <li>Když se spleteš, bručoun hodí kouli na šaška. Výsledek oprav a zkus to znovu.</li>
 <li><b>Půlík</b> dělí i se zbytkem. V nastavení se volí 0–4 desetinná místa: výsledek se spočítá jen na tolik míst a dál se nepočítá, nic se nezaokrouhluje (2 : 3 na 2 místa = 0,66). Při 0 místech se píše jen celá část (17 : 5 = 3). Od 1 místa je na klávesnici desetinná čárka.</li>
 <li>Do výsledku se dá klepnout a opravit jen část: <b>⌫</b> smaže číslici před kurzorem, <b>C</b> smaže celý výsledek.</li>
-<li><b>Hlas:</b> výsledek se dá i nadiktovat. Klikni nahoře na <b>Hlas</b> a povol mikrofon; tlačítko zmodrá. Dokud koulovačka neběží, je na něm <b>připraven</b> a můžeš si povídat; po startu je na něm <b>zapnuto</b> a hra píše číslice. Druhým kliknutím se vypne.<ul><li><b>start</b> – začne koulovačka (řekni jen to jedno slovo)</li><li>číslice po jedné, třeba <b>dva, sedm, šest</b>; víc nul i jako <b>tři nuly</b>, <b>dvoj</b> nebo <b>dvojnula</b> (00), <b>troj</b> nebo <b>trojnula</b> (000)</li><li>ostatní slova hra přeskočí, takže můžeš říkat i řády (<b>358 milionů</b> zapíše 358); všechny číslice ale musíš vyslovit, i nuly</li><li><b>zpět</b> – smaže jednu číslici vlevo od kurzoru</li><li><b>smazat</b> – smaže celý výsledek</li><li><b>nevím</b> – totéž co tlačítko NEVÍM</li></ul>Hlas funguje nejlépe v Chromu a Edge.</li>
+<li><b>Hlas:</b> výsledek se dá i nadiktovat. Klikni nahoře na <b>Hlas</b> a povol mikrofon; tlačítko zmodrá. Dokud koulovačka neběží, je na něm <b>připraven</b> a můžeš si povídat; po startu je na něm <b>zapnuto</b> a hra píše číslice. Druhým kliknutím se vypne.<ul><li><b>start</b> – začne koulovačka (řekni jen to jedno slovo)</li><li>číslice po jedné, třeba <b>dva, sedm, šest</b>; víc nul i jako <b>tři nuly</b>, <b>dvoj</b> nebo <b>dvojnula</b> (00), <b>troj</b> nebo <b>trojnula</b> (000)</li><li>ostatní slova hra přeskočí, takže můžeš říkat i řády (<b>358 milionů</b> zapíše 358); všechny číslice ale musíš vyslovit, i nuly. Místo <b>zpět</b> funguje i <b>vrať</b>. Tlačítkem <b>CZ / SK</b> vedle se přepíná, jestli hra poslouchá česky, nebo slovensky. Po přepnutí na <b>SK</b> platí jen slovenská slova, třeba <b>štyri, päť, späť, vráť, zmazať</b>.</li><li><b>zpět</b> – smaže jednu číslici vlevo od kurzoru</li><li><b>smazat</b> – smaže celý výsledek</li><li><b>nevím</b> – totéž co tlačítko NEVÍM</li></ul>Hlas funguje nejlépe v Chromu a Edge.</li>
 <li>Tlačítko <b>NEVÍM</b> ukáže výsledek, ale šašek přijde o život a příklad se počítá jako chyba.</li>
 <li>Za každý příklad spočítaný napoprvé dostaneš <b>hvězdičku</b>: při 15 příkladech zlatou ${hz(15)}, při 10 stříbrnou ${hz(10)} a při 5 jen obrys ${hz(5)}. Výsledky se pro každý počet vedou zvlášť.</li>
 <li><b>Životy šaška:</b> při 5 příkladech má 3, při 10 má 6 a při 15 má 8. Když o všechny přijde, vzdá se.</li>
