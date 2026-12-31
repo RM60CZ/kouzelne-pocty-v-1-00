@@ -963,8 +963,8 @@ const getTrain=()=>{if(!TRN){try{TRN=JSON.parse(ST.get('kn-train')||'{}')||{}}ca
 // začátek hodnocení = den první dohrané sady (po smazání výsledků se počítá znovu od nuly)
 const startDay=()=>{const v=ST.get('kn-start');return/^\d{4}-\d\d-\d\d$/.test(v||'')?v:null};
 // dny, za které se hodnotí: od začátku, nejvýš posledních 10
-function evalDays(){const st=startDay(),n=new Date();if(!st)return[];return[...Array(10)].map((_,i)=>dayKey(new Date(n.getFullYear(),n.getMonth(),n.getDate()-9+i))).filter(d=>d>=st)}
-const zaDny=N=>N<=1?'dnes':N<5?`za poslední ${N} dny`:`za posledních ${N} dní`;
+function evalDays(){const st=startDay(),n=new Date();if(!st)return[];return[...Array(10)].map((_,i)=>dayKey(new Date(n.getFullYear(),n.getMonth(),n.getDate()-10+i))).filter(d=>d>=st)}/* 10 dní = včera a 9 dní před ním, dnešek nikdy */
+const zaDny=N=>N<=1?'za včerejšek':N<5?`za předchozí ${N} dny`:`za předchozích ${N} dní`;
 // čas rozehrané sady se drží stranou a do tréninku se připíše až po dohrání; nedohraná sada (i když se šašek vzdá) se nepočítá
 let PEND={};
 function trainAdd(dt){const d=dayKey(new Date());PEND[d]=(PEND[d]||0)+dt}
@@ -973,10 +973,10 @@ function trainFlush(){if(!trDirty)return;trDirty=false;const T=getTrain();trainT
 setInterval(trainFlush,5000);addEventListener('pagehide',trainFlush);
 const dur=ms=>{const s=Math.round(ms/1000);if(s<60)return s+' s';const m=Math.floor(s/60);if(m<60)return m+' min '+(s%60)+' s';return Math.floor(m/60)+' h '+(m%60)+' min'};
 function trainHTML(k){
-  const o=getTrain()[k]||{},days=Object.keys(o).filter(d=>o[d]>=1000).sort();if(!days.length)return'';
-  const now=new Date(),E=evalDays(),N=Math.max(1,E.length),from=E[0]||dayKey(now);
+  const o=getTrain()[k]||{},td=dayKey(new Date()),days=Object.keys(o).filter(d=>o[d]>=1000&&d<td).sort();if(!days.length||!evalDays().length)return'';
+  const E=evalDays(),N=E.length,from=E[0];
   const sum=days.filter(d=>d>=from).reduce((a,d)=>a+o[d],0),last=days[days.length-1],[y,mo,da]=last.split('-').map(Number);
-  const lastTxt=(last===dayKey(now)?'dnes, ':'')+da+'. '+mo+'. '+y;
+  const lastTxt=da+'. '+mo+'. '+y;
   return `<div class="trn"><span>Trénink ${zaDny(N)} <b>${dur(sum)}</b></span>${N>1?`<span>Průměr na den <b>${dur(sum/N)}</b></span>`:''}<span>Naposledy trénoval/a <b>${lastTxt} · ${dur(o[last])}</b></span></div>`;
 }
 // klíč náročnosti; u 15 příkladů beze změny, aby platily i starší záznamy
