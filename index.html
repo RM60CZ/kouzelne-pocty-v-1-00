@@ -635,9 +635,9 @@ function press(k){
 // ===== OVLÁDÁNÍ HLASEM: výsledek se diktuje po číslicích =====
 // slova pro hlas: čeština a slovenština jsou úplně oddělené, platí jen ta, která je zvolená přepínačem CZ / SK
 const RECI={
-  cs:{cisla:{nula:'0',nulu:'0',jedna:'1',jednu:'1',jeden:'1','jednička':'1',dva:'2','dvě':'2',dvojka:'2','tři':'3',trojka:'3','čtyři':'4','čtyřka':'4','pět':'5','pětka':'5','šest':'6','šestka':'6',sedm:'7',sedum:'7','sedmička':'7',sedmicka:'7',osm:'8',osum:'8','osmička':'8','devět':'9','devítka':'9',dvojnula:'00',trojnula:'000',dvoj:'00',troj:'000'},
+  cs:{cisla:{nula:'0',nulu:'0',zero:'0','zéro':'0','zíro':'0',ziro:'0',jedna:'1',jednu:'1',jeden:'1','jednička':'1',dva:'2','dvě':'2',dvojka:'2','tři':'3',trojka:'3','čtyři':'4','čtyřka':'4','pět':'5','pětka':'5','šest':'6','šestka':'6',sedm:'7',sedum:'7','sedmička':'7',sedmicka:'7',osm:'8',osum:'8','osmička':'8','devět':'9','devítka':'9',dvojnula:'00',trojnula:'000',dvoj:'00',troj:'000'},
     zpet:'vrať',smazat:'smazat|smaž|znovu',nevim:'nev[ií]m',start:'start',carka:'čárka|celá|celé|celých',nuly:'nuly|nul',vse:'vše|všechno',preslech:'z pět',povelZpet:'vrať',povelSmazat:'smazat'},
-  sk:{cisla:{nula:'0',nulu:'0',jeden:'1',jedna:'1',jedno:'1',jednu:'1',jednotka:'1',dva:'2',dve:'2',dvojka:'2',tri:'3',trojka:'3','štyri':'4','štvorka':'4','päť':'5','päťka':'5','šesť':'6','šestka':'6',sedem:'7','sedmička':'7',osem:'8','osmička':'8','deväť':'9',deviatka:'9',dvojnula:'00',trojnula:'000',dvoj:'00',troj:'000'},
+  sk:{cisla:{nula:'0',nulu:'0',zero:'0','zéro':'0','zíro':'0',ziro:'0',jeden:'1',jedna:'1',jedno:'1',jednu:'1',jednotka:'1',dva:'2',dve:'2',dvojka:'2',tri:'3',trojka:'3','štyri':'4','štvorka':'4','päť':'5','päťka':'5','šesť':'6','šestka':'6',sedem:'7','sedmička':'7',osem:'8','osmička':'8','deväť':'9',deviatka:'9',dvojnula:'00',trojnula:'000',dvoj:'00',troj:'000'},
     zpet:'vráť',smazat:'zmazať|zmaž|vymazať|vymaž|znova',nevim:'neviem',start:'štart',carka:'čiarka|celá|celé|celých|celej',nuly:'nuly|núl',vse:'všetko',preslech:'z päť',povelZpet:'vráť',povelSmazat:'zmazať'}};
 // z rozpoznané věty udělá povely pro hru; bere jen číslice a povely, ostatní slova (miliarda, milion, tisíc…) přeskočí
 function hlasPovely(text,des,sk){
