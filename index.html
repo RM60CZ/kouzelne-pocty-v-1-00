@@ -379,7 +379,15 @@ const R10=n=>r(10**(n-1),10**n-1);
 // stejný příklad nikdy dvakrát hned za sebou (3 + 4 a pak 4 + 3 je taky stejný)
 const sameQ=(x,y)=>!!x&&!!y&&x.op===y.op&&((x.a===y.a&&x.b===y.b)||((x.op==='+'||x.op==='*')&&x.a===y.b&&x.b===y.a));
 const badQ=q=>(q.op==='+'&&(q.a<2||q.b<2))||(q.op==='-'&&q.b<2);
-function gen(){let q;for(let i=0;i<300;i++){q=gen1();if(!badQ(q)&&!sameQ(q,S.q))return q}return q}
+// výsledek, který se špatně diktuje: hned za sebou se v něm opakuje stejná skupina číslic (1313, 313313, 0000) nebo má tři nuly za sebou
+// (prohlížeč opakování sloučí a tři nuly bere jako „tisíc“). Takový příklad, ani stejný výsledek dvakrát po sobě, se nedá; vylosuje se jiný.
+const opak=x=>/(\d{2,})\1|000/.test(String(x));
+const dobra=(q,p)=>!opak(q.res)&&!(p&&String(p.res)===String(q.res));
+function gen(p=S.q){let q;for(let i=0;i<300;i++){q=gen1();if(!badQ(q)&&!sameQ(q,p)&&dobra(q,p))return q}return q}
+// celá sada se připraví předem, už když se čeká na start; ve hře se příklady jen berou po řadě
+let PLAN={k:'',L:[]};
+const planK=()=>[S.m,S.d1,S.d2,S.dm|0,S.pc].join();
+function priprav(){const L=[];while(L.length<S.pc)L.push(gen(L[L.length-1]));PLAN={k:planK(),L}}
 function gen1(){
   const op=pick(MONS[S.m].o),d1=S.d1||1,d2=Math.min(S.d2||1,d1,op==='*'&&MONS[S.m].f==='rock'?2:9);
   let a=R10(d1),b=R10(d2);
@@ -424,7 +432,7 @@ function flowers(){let s=7,g='',t='';const rnd=()=>(s=s*16807%2147483647)/214748
   $('flowers').innerHTML=g;$('trees').innerHTML=t;
   $('snow').innerHTML=Array.from({length:34},()=>`<i style="left:${(rnd()*100).toFixed(1)}%;width:${(3+rnd()*5).toFixed(0)}px;animation-duration:${(6+rnd()*8).toFixed(1)}s;animation-delay:-${(rnd()*14).toFixed(1)}s;--x:${(rnd()*40-20).toFixed(0)}px"></i>`).join('')}
 
-function newQ(){S.q=gen();S.qDone=false;S.ans='';S.cur=null;S.sel=null;S.skok=false;S.red=false;S.miss=false;S.shown=false;S.qt=0;S.idle=0;S.idleMsg=false;clock()}
+function newQ(){S.q=S.started&&PLAN.k===planK()&&PLAN.L.length?PLAN.L.shift():gen();S.qDone=false;S.ans='';S.cur=null;S.sel=null;S.skok=false;S.red=false;S.miss=false;S.shown=false;S.qt=0;S.idle=0;S.idleMsg=false;clock()}
 const mmss=ms=>{const t=Math.floor(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const secs=ms=>(ms/1000).toFixed(ms<10000?1:0).replace('.',',')+' s';
 function clock(){$('tq').textContent=Math.floor(S.qt/1000)+' s';$('tf').textContent=mmss(S.ft)}
@@ -602,8 +610,8 @@ function lose(){
   msg('Šašek se vzdává.','bad');render();save();
   setTimeout(()=>{S.overReady=true;render();save()},RM?0:1500);
 }
-function ask(){S.started=false;S.heroSad=S.monSad=false;msg('Nastav příklady a klikni na Ano u bručouna.')}
-function begin(){if(S.started)return;if(S.over){S=fresh()}S.started=true;newFight();newQ();msg('Koulovačka začíná! Napiš výsledek a koule poletí.');render();save()}
+function ask(){S.started=false;S.heroSad=S.monSad=false;priprav();msg('Nastav příklady a klikni na Ano u bručouna.')}
+function begin(){if(S.started)return;if(S.over){S=fresh()}if(PLAN.k!==planK()||PLAN.L.length<S.pc)priprav();S.started=true;newFight();newQ();msg('Koulovačka začíná! Napiš výsledek a koule poletí.');render();save()}
 function close(){$('modal').classList.remove('on');newQ();ask();render();save()}
 
 // zkratka: koule po šaškovi jen na efekt, na nic se nečeká
@@ -655,20 +663,21 @@ const RECI={
     'nulka':'0','nulku':'0','jednotku':'1','jedem':'1','dvaja':'2','dvoje':'2','dvojku':'2','dvje':'2','trí':'3','trojku':'3','styri':'4','štiri':'4','štyry':'4','šteri':'4','štvorku':'4','stvorka':'4','pät':'5','peť':'5','pet':'5','pať':'5','päťku':'5','patka':'5','pätka':'5','šest':'6','sesť':'6','sest':'6','šestku':'6','sestka':'6','sedm':'7','sedum':'7','sedmičku':'7','sedmicka':'7','osm':'8','osum':'8','ôsem':'8','osmičku':'8','osmicka':'8','devät':'9','devať':'9','devet':'9','ďeväť':'9','deviať':'9','deviatku':'9','devatka':'9',dvojnula:'00',trojnula:'000',dvoj:'00',troj:'000'},
     zpet:'vráť',smazat:'zmazať|zmaž|vymazať|vymaž|znova',nevim:'neviem',vzdat:'vzdávam|vzdať',dal:'ďalej|pokračovať|pokračujem',start:'štart',carka:'čiarka|celá|celé|celých|celej',nuly:'nuly|núl',vse:'všetko',preslech:'z päť',povelZpet:'vráť',povelSmazat:'zmazať'}};
 // z rozpoznané věty udělá povely pro hru; bere jen číslice a povely, ostatní slova (miliarda, milion, tisíc…) přeskočí
-// vse=true: nevynechat nuly z „tisíc“
+// vse=true: nevynechat nuly z „tisíc“ ani z času; vse='cas': nevynechat jen nuly z času.
+// Nuly umí prohlížeč zapsat jako čas: „dvojnula dvojnula“ = „00:00“, „pět dvojnula“ = „5:00“. Co čas být nemůže, píše se celé vždycky.
 function hlasPovely(text,des,sk,vse){
   const J=sk?RECI.sk:RECI.cs,je=(re,x)=>new RegExp('^('+re+')$').test(x);
-  let t=' '+String(text).toLowerCase().trim().replace(/(\d):00(?!\d)/g,'$1').replace(/[!?;:%+*=„“"()]/g,' ').replace(/(\d)(?:x|h|kč|ks)(?=[\s.,]|$)/g,'$1').replace(/\.+(\s|$)/g,' ')+' ';
+  let t=' '+String(text).toLowerCase().trim().replace(/(\d+):00(?!\d)/g,(m,h)=>vse||/^0+$/.test(h)||+h>24?h+' 00':h).replace(/[!?;:%+*=„“"()]/g,' ').replace(/(\d)(?:x|h|kč|ks)(?=[\s.,]|$)/g,'$1').replace(/\.+(\s|$)/g,' ')+' ';
   // „tisíc“ se nepočítá: prohlížeč z „291 tisíc“ sám udělá „291 000“ nebo „291000“, ty tři nuly se zahodí.
   // „jeden tisíc“ (přijde jako „1000“) zapíše 1. Nuly se diktují slovem „nula“ (nebo „trojnula“).
-  if(!vse)t=t.replace(/(\d)(?:[ .\u00a0\u202f]000)+(?!\d)/g,'$1').replace(/(^|[^\d,.])([1-9]\d*?)(?:000)+(?!\d)/g,'$1$2');
+  if(vse!==true)t=t.replace(/(\d)(?:[ .\u00a0\u202f]000)+(?!\d)/g,'$1').replace(/(^|[^\d,.])([1-9]\d*?)(?:000)+(?!\d)/g,'$1$2');
   // „nevím“ platí i uprostřed věty; co bylo před ním, se nepíše
   const nv=t.search(new RegExp(' ('+J.nevim+') ')),nev=nv>=0;if(nev)t=t.slice(nv).replace(/^ \S+/,'');
   // „start“ platí jen řečeno samotné, aby hru nespustilo povídání
   if(new RegExp('^ ('+J.start+') $').test(t))return['start'];
   t=des?t.replace(new RegExp(' ('+J.carka+') ','g'),' , ').replace(/(\d)\.(\d)/g,'$1,$2'):t.replace(/(\d)[.,](?=\d)/g,'$1');
   // „dvoj nula“ rozdělené na dvě slova je pořád jen „dvojnula“
-  t=t.replace(/ (dvoj|troj) nul[ay](?= )/g,' $1');
+  t=t.replace(/ (dvoj|troj)(?:it[áéou]+|í)? ?nul(?:[ayu]|ou)?(?= )/g,' $1');
   t=t.replace(new RegExp(' '+J.preslech+'(?= )','g'),' ').replace(new RegExp('('+J.zpet+'|'+J.smazat+'),','g'),'$1 ');
   const w=t.replace(/,/g,des?' , ':' ').split(/[\s\u00a0-]+/).filter(Boolean),out=nev?['nevim']:[];
   for(let i=0;i<w.length;i++){
@@ -710,8 +719,12 @@ function hlasPovely(text,des,sk,vse){
   const delka=()=>String(S.q.res).replace(',','').length;
   const novyUsek=n=>{usek=n;prov=[];stopy=[];videl=[];startem=false;clearTimeout(klid)};
   let hl=0;const napis=t=>{rekni(t);clearTimeout(hl);hl=setTimeout(()=>{if($('heard').textContent===t)rekni('')},5000)};
+  // „5:00“ je „pět dvojnula“ jen tehdy, když to i s nulami vyjde na počet číslic výsledku; jinak se nuly zahodí
+  function cti(t){const k=hlasPovely(t,desetiny(),sk());if(!/\d:00(?!\d)/.test(t)||!hraje())return k;
+    const c=hlasPovely(t,desetiny(),sk(),'cas'),n=pocet(c),L=delka();
+    return jenCis(c)&&(n===L||n===L-pocet([...S.ans])+pocet(prov.filter(cis)))?c:k}
   // jedna hotová věta; když v ní prohlížeč nic nepoznal, zkusí se jeho další návrhy (jen celé z číslic)
-  function veta(r){let k=hlasPovely(r[0].transcript,desetiny(),sk());
+  function veta(r){let k=cti(r[0].transcript);
     for(let i=1;!k.length&&i<r.length;i++){const w=r[i].transcript.trim().split(/\s+/),x=hlasPovely(r[i].transcript,desetiny(),sk());if(x.length>=w.length&&jenCis(x))k=x}
     return k}
   function vysledky(e){
@@ -719,7 +732,7 @@ function hlasPovely(text,des,sk,vse){
     for(let j=usek;j<e.results.length;j++){const r=e.results[j];syrove+=' '+r[0].transcript;if(r.isFinal&&!zb)F.push(...veta(r));else zb+=' '+r[0].transcript}
     // po dlouhé pauze: jakmile je slyšet řeč, hlášení o nečinnosti zmizí (i když to ještě nebylo číslo)
     if(syrove.trim()&&hraje()&&!$('modal').classList.contains('on')){S.idle=0;if(S.idleMsg){S.idleMsg=false;msg('')}}
-    let T=[...F,...(zb?hlasPovely(zb,desetiny(),sk()):[])],nF=F.length;
+    let T=[...F,...(zb?cti(zb):[])],nF=F.length;
     // „tisíc“ přijde naráz („4000“), diktované nuly přibývají po jedné („4 0“, „400“, „4000“): ty se zahodit nesmí
     const V=hlasPovely(syrove,desetiny(),sk(),true),zac=(a,b)=>a.length<=b.length&&a.every((x,i)=>x===b[i]);
     if(videl.length>T.length&&V.length>=videl.length&&zac(T,videl)&&zac(videl,V)&&V.slice(T.length).every(x=>x==='0')){T=V;if(!zb)nF=T.length}
