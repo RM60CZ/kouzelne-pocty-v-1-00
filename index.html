@@ -245,7 +245,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .top #micb[hidden],.heard[hidden]{display:none}.top #micb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;min-height:48px;min-width:92px;padding:2px 12px;font-size:16px}#micb small{font-size:12px;text-transform:uppercase}
 #micb span{font-weight:800;letter-spacing:.24em;padding-left:.24em}
 .play>.panel:last-child{position:relative}.zapb{position:absolute;left:6px;top:6px;z-index:4;display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:7px 10px;border:0;border-radius:12px;background:#c62f3a;color:#fff;font:800 14px Nunito,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3)}.zapb span{font-size:11px;letter-spacing:.12em}.zapb[hidden]{display:none}@media(max-width:760px){.zapb{left:4px;top:4px;padding:6px 5px;font-size:11px}.zapb span{font-size:9px}}
-#micb.ceka small{animation:ceka 1.6s ease-in-out infinite}@keyframes ceka{50%{opacity:.25}}
+@keyframes ceka{50%{opacity:.25}}
 .top #jazykb[hidden]{display:none}.top #jazykb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;min-height:48px;min-width:52px;padding:2px 10px;font-size:16px;font-weight:800;background:transparent}
 /* Souboj nahoře a CZ/SK pod ním, hned vedle sloupce 10 dní zpět / Dnes */
 .top .sjbx #soubojb,.top .sjbx #jazykb{width:100%;min-width:72px;min-height:30px;margin:0;font-size:12px;line-height:normal;padding:0 8px}
@@ -258,10 +258,11 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 #zbox .nove{color:#e5484d}#zbox ul{text-align:left;padding-left:18px}#zbox li{margin:10px 0}#zbox li .gbtn{min-height:30px;font-size:13px}
 .top #zalb.klid{border-color:var(--line);color:var(--ink)}.top .who{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top #micb:disabled{opacity:.6;cursor:default}
-.top #micb[aria-pressed=false]{background:transparent;color:#e5484d}
+/* HLAS bíle na tmavém podkladu (i ve světlém vzhledu), pod ním červeně VYPNUT / zeleně ZAPNUT */
+.top #micb,.top #micb:hover{background:#18263d;border-color:var(--blue);color:#fff}.top #micb small{color:#ff5a5f}.top #micb[aria-pressed=true] small{color:#3ddc84}
 .top .sjbx #soubojb{text-transform:uppercase;color:#e5484d;border-color:#e5484d;font-weight:800}
 .top .sjbx #soubojb:hover{background:#e5484d;color:#fff}
-.top #micb[aria-pressed=true],.top #micb[aria-pressed=true]:hover{background:var(--blue);border-color:var(--blue);color:#fff}.heard{margin:4px 0;font-weight:800;color:var(--muted)}
+.heard{margin:4px 0;font-weight:800;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -270,7 +271,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
     <h1>Kouzelné počty</h1>
     <div class="whob trbx"><button class="endb listb trb" id="trb">10 dní zpět</button><button class="endb listb trb" id="trd">Dnes</button></div>
     <div class="whob trbx sjbx"><button class="endb listb" id="soubojb" hidden title="Přepne na Souboj a hned vytvoří kód hry">Souboj</button><button class="endb listb" id="jazykb" type="button" title="Jakou řeč hra poslouchá: češtinu, nebo slovenštinu" hidden>CZ</button></div>
-    <button class="endb listb" id="micb" type="button" aria-pressed="false" title="Ovládání hlasem. Prohlížeč může zvuk posílat k rozpoznání na servery svého výrobce." hidden><span>HLAS</span><small>vypnuto ?</small></button>
+    <button class="endb listb" id="micb" type="button" aria-pressed="false" title="Ovládání hlasem. Prohlížeč může zvuk posílat k rozpoznání na servery svého výrobce." hidden><span>HLAS</span><small>vypnut</small></button>
     <div class="whob trbx vnbx"><button class="endb vysb" id="vysb">VÝSLEDKY</button><button class="endb" id="endb">NOVÁ HRA</button></div>
     <button class="endb listb zalb" id="zalb" type="button"><span>VYTVOŘIT</span><span>ZÁLOHU</span></button>
     <button class="endb listb novb" id="novb" type="button">NOVINKY</button>
@@ -864,18 +865,18 @@ function hlasPovely(text,des,sk,vse){
     // visí: nerozjel se (ale ne při prvním dotazu na povolení mikrofonu), slyší řeč a nic nepíše, nebo dlouho mlčí
     if(!rozjel?umi&&n-zivot>6000:n-zivot>(mluvi?8000:15000)){ladim('poslech visel, zapínám znovu');dopis();pust();poslouchej()}}
 
-  // vypnuto (před startem bliká, ať si hráč vybere) / zapnuto (před startem se čeká na slovo start)
+  // vypnut / zapnut (před startem se čeká na slovo start)
   // po startu se hlas zapnout ani vypnout nedá (jen po poruše mikrofonu jde zkusit zapnout znovu)
-  let porucha=false,zmackl=false;/* zmackl: po prvním zmáčknutí už neblikat, do nového otevření hry */
+  let porucha=false;
   const zamek=()=>hraje()&&!porucha;
-  const stav=()=>{b.disabled=zamek();const t=!on?'vypnuto':'zapnuto';b.setAttribute('aria-pressed',String(on));b.classList.toggle('ceka',!zmackl&&!hraje());const n=zmackl||hraje()?t:t+' ?';/* během hry je rozhodnuto, otazník zmizí */if(n!==popis){popis=n;b.innerHTML='<span>HLAS</span><small>'+n+'</small>'}
+  const stav=()=>{b.disabled=zamek();const n=!on?'vypnut':'zapnut';b.setAttribute('aria-pressed',String(on));if(n!==popis){popis=n;b.innerHTML='<span>HLAS</span><small>'+n+'</small>'}
     if(!hraje())qPrvni=null;else if(!qPrvni)qPrvni=S.q;udrzuj();hlidejQ();meric();ukazZap()};
   setInterval(stav,200);
   $('yes').addEventListener('click',()=>setTimeout(stav,0));// po stisku startu poslouchat hned
   function vypni(t){porucha=!!t;on=false;fronta=[];clearTimeout(klid);pust();rekni(t||'');stav()}
   b.hidden=false;jb.hidden=false;
   jb.onclick=()=>{jb.blur();jazyk=jazyk==='cs-CZ'?'sk-SK':'cs-CZ';try{localStorage.setItem('hlasJazyk',jazyk)}catch(_){}popisJazyka();pust();novyUsek(0);nejdriv=0;udrzuj()};
-  b.onclick=()=>{b.blur();if(zamek())return;zmackl=true;porucha=false;if(on){vypni();return}on=true;chyb=nejdriv=0;umi=false;rekni('');stav()};
+  b.onclick=()=>{b.blur();if(zamek())return;porucha=false;if(on){vypni();return}on=true;chyb=nejdriv=0;umi=false;rekni('');stav()};
   // jiná karta: mimo počítání se hlas vypne; během počítání se jen přestane poslouchat a po návratu pokračuje
   document.addEventListener('visibilitychange',()=>{if(!on)return;if(document.hidden&&!zamek())vypni();else{nejdriv=0;stav()}});
 })();
@@ -1094,7 +1095,7 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
 <li><b>Půlík</b> dělí i se zbytkem. V nastavení se volí 0–4 desetinná místa: výsledek se spočítá jen na tolik míst a dál se nepočítá, nic se nezaokrouhluje (2 : 3 na 2 místa = 0,66). Při 0 místech se píše jen celá část (17 : 5 = 3). Od 1 místa je na klávesnici desetinná čárka.</li>
 <li>Chybné číslice můžeš <b>označit myší</b> (zmodrají). Další číslice, řečená i napsaná, je nahradí a kurzor pak skočí na konec výsledku; <b>vrať</b> nebo <b>⌫</b> je smaže.</li>
 <li>Do výsledku se dá klepnout a opravit jen část: <b>⌫</b> smaže číslici před kurzorem, <b>C</b> smaže celý výsledek.</li>
-<li><b>Hlas:</b> výsledek se dá i nadiktovat. Před startem bliká na tlačítku <b>HLAS</b> nápis <b>VYPNUTO ?</b>. Chceš-li počítat hlasem, klikni na něj a povol mikrofon; tlačítko zmodrá a bliká <b>ZAPNUTO ?</b>. Po startu otazník zmizí a volba už nejde změnit. Po startu hra píše číslice. Druhým kliknutím se vypne. Zapnout nebo vypnout jde jen před startem: během počítání je tlačítko zamčené a platí to, co bylo nastavené.<ul><li><b>start</b> – začne koulovačka (řekni jen to jedno slovo)</li><li>číslice říkej po jedné, třeba <b>dva, sedm, šest</b>; víc nul i jako <b>tři nuly</b>, <b>dvoj</b> nebo <b>dvojnula</b> (00), <b>troj</b> nebo <b>trojnula</b> (000)</li><li>ostatní slova hra přeskočí, takže můžeš říkat i řády (<b>358 milionů</b> zapíše 358); všechny číslice ale musíš vyslovit, i nuly</li><li>nuly na úplném začátku čísla se nezapisují</li><li>u dělení s desetinným číslem řekni <b>čárka</b>, <b>celá</b>, <b>celé</b> nebo <b>celých</b></li><li><b>vrať</b> – smaže jednu číslici vlevo od kurzoru, pokaždé když ho řekneš</li><li><b>smazat</b> – smaže celý výsledek, i ten červený a špatný</li><li><b>nevím</b> – totéž co tlačítko NEVÍM</li><li><b>vzdávám</b> – ukáže otázku, jestli hru opravdu vzdát; potvrdit se dá jen tlačítkem. Kdo chce hrát dál, řekne <b>pokračovat</b> nebo rovnou výsledek</li><li>celý výsledek se dá říct znovu, nahradí to, co je rozepsané</li><li>když hlas na chvíli vypadne, zapne se znovu sám. Trvá-li to déle, objeví se vedle čísel červené tlačítko <b>ZAPNOUT</b>: klikni na něj a počítej dál</li><li><b>CZ / SK</b> – tlačítko vedle: jestli hra poslouchá česky, nebo slovensky. Poprvé je CZ a volba se pamatuje. Mění se jen to, co hra poslouchá, texty zůstávají česky</li><li>po přepnutí na <b>SK</b> platí jen slovenská slova: <b>štyri, päť, čiarka</b> (nebo <b>celá, celé, celých</b>)<b>, vráť, zmazať, neviem</b>, <b>štart</b></li></ul>Hlas funguje nejlépe v Chromu a Edge.</li>
+<li><b>Hlas:</b> výsledek se dá i nadiktovat. Na tlačítku <b>HLAS</b> je červeně <b>VYPNUT</b>. Chceš-li počítat hlasem, klikni na něj před startem a povol mikrofon; nápis se změní na zelený <b>ZAPNUT</b>. Po startu už volba nejde změnit. Po startu hra píše číslice. Druhým kliknutím se vypne. Zapnout nebo vypnout jde jen před startem: během počítání je tlačítko zamčené a platí to, co bylo nastavené.<ul><li><b>start</b> – začne koulovačka (řekni jen to jedno slovo)</li><li>číslice říkej po jedné, třeba <b>dva, sedm, šest</b>; víc nul i jako <b>tři nuly</b>, <b>dvoj</b> nebo <b>dvojnula</b> (00), <b>troj</b> nebo <b>trojnula</b> (000)</li><li>ostatní slova hra přeskočí, takže můžeš říkat i řády (<b>358 milionů</b> zapíše 358); všechny číslice ale musíš vyslovit, i nuly</li><li>nuly na úplném začátku čísla se nezapisují</li><li>u dělení s desetinným číslem řekni <b>čárka</b>, <b>celá</b>, <b>celé</b> nebo <b>celých</b></li><li><b>vrať</b> – smaže jednu číslici vlevo od kurzoru, pokaždé když ho řekneš</li><li><b>smazat</b> – smaže celý výsledek, i ten červený a špatný</li><li><b>nevím</b> – totéž co tlačítko NEVÍM</li><li><b>vzdávám</b> – ukáže otázku, jestli hru opravdu vzdát; potvrdit se dá jen tlačítkem. Kdo chce hrát dál, řekne <b>pokračovat</b> nebo rovnou výsledek</li><li>celý výsledek se dá říct znovu, nahradí to, co je rozepsané</li><li>když hlas na chvíli vypadne, zapne se znovu sám. Trvá-li to déle, objeví se vedle čísel červené tlačítko <b>ZAPNOUT</b>: klikni na něj a počítej dál</li><li><b>CZ / SK</b> – tlačítko vedle: jestli hra poslouchá česky, nebo slovensky. Poprvé je CZ a volba se pamatuje. Mění se jen to, co hra poslouchá, texty zůstávají česky</li><li>po přepnutí na <b>SK</b> platí jen slovenská slova: <b>štyri, päť, čiarka</b> (nebo <b>celá, celé, celých</b>)<b>, vráť, zmazať, neviem</b>, <b>štart</b></li></ul>Hlas funguje nejlépe v Chromu a Edge.</li>
 <li>Tlačítko <b>NEVÍM</b> ukáže výsledek, ale šašek přijde o život a příklad se počítá jako chyba.</li>
 <li>Za každý příklad spočítaný napoprvé dostaneš <b>hvězdičku</b>: při 15 příkladech zlatou ${hz(15)}, při 10 stříbrnou ${hz(10)} a při 5 jen obrys ${hz(5)}. Výsledky se pro každý počet vedou zvlášť.</li>
 <li><b>Životy šaška:</b> při 5 příkladech má 3, při 10 má 6 a při 15 má 8. Když o všechny přijde, vzdá se.</li>
@@ -1507,7 +1508,7 @@ $('zuloz').onclick=zUloz;$('helpb').addEventListener('click',()=>setTimeout(zSta
 const NOVINKY=[
  {n:5,datum:'31. 12. 2026',text:'<b>HLAS je ve zkušební verzi</b> – ještě se ladí a někdy nemusí číslo poznat. Pak ho řekni znovu, nebo ho napiš.'},
  {n:4,datum:'31. 12. 2026',text:'<b>Záloha výsledků</b> – bez ní se po smazání dat prohlížeče (cookies) všechny výsledky ztratí. Klikni nahoře na <b>VYTVOŘIT ZÁLOHU</b> a vyber složku, pak se ukládá sama. Když se data smažou, hra po spuštění sama nabídne <b>Načíst ze zálohy</b>.'},
- {n:3,datum:'31. 12. 2026',text:'<b>HLAS</b> – výsledek můžeš diktovat. Před startem klikni na velké tlačítko HLAS, ať na něm stojí <b>ZAPNUTO</b>, a řekni <b>start</b>. Číslice říkej po jedné, <b>vrať</b> smaže jednu, <b>smazat</b> všechny. Během počítání se hlas přepnout nedá.'},
+ {n:3,datum:'31. 12. 2026',text:'<b>HLAS</b> – výsledek můžeš diktovat. Před startem klikni na velké tlačítko HLAS, ať na něm stojí <b>ZAPNUT</b>, a řekni <b>start</b>. Číslice říkej po jedné, <b>vrať</b> smaže jednu, <b>smazat</b> všechny. Během počítání se hlas přepnout nedá.'},
  {n:2,datum:'31. 12. 2026',text:'<b>CZ / SK</b> – hra poslouchá česky, nebo slovensky.'},
  {n:1,datum:'31. 12. 2026',text:'<b>Nové uspořádání nahoře</b> – 10 dní zpět a Dnes, Souboj, Výsledky a Nová hra.'}];
 const nejnovejsi=Math.max(...NOVINKY.map(x=>x.n));
