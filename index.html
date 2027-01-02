@@ -657,11 +657,11 @@ function press(k){
 // slova pro hlas: čeština a slovenština jsou úplně oddělené, platí jen ta, která je zvolená přepínačem CZ / SK
 const RECI={
   cs:{cisla:{'ósm':'8',osn:'8',awesome:'8',nul:'0',nulka:'0',jedno:'1','jedničku':'1',dve:'2',dvojku:'2',trojku:'3','čtyry':'4','štyry':'4','čtyřku':'4','pětku':'5','šestku':'6','sedmičku':'7',vosum:'8',vosm:'8','osmičku':'8','devítku':'9',nula:'0',nulu:'0',zero:'0','zéro':'0','zíro':'0',ziro:'0',jedna:'1',jednu:'1',jeden:'1','jednička':'1',dva:'2','dvě':'2',dvojka:'2','tři':'3',trojka:'3','čtyři':'4','čtyřka':'4','pět':'5','pětka':'5','šest':'6','šestka':'6',sedm:'7',sedum:'7','sedmička':'7',sedmicka:'7',osm:'8',osum:'8','osmička':'8','devět':'9','devítka':'9',dvojnula:'00',trojnula:'000',dvoj:'00',troj:'000'},
-    zpet:'vrať',smazat:'chyba|chybu|chyby|znovu',dal:'dál|pokračovat|pokračuju|pokračuji',carka:'čárka|celá|celé|celých',nuly:'nuly|nul',vse:'vše|všechno',preslech:'z pět',povelZpet:'vrať',povelSmazat:'chyba'},
+    zpet:'vrať',smazat:'ch[yý]b[a-zá-ž]{0,3}|chib[ay]?|hyb[ayu]?|ryb[ayu]?|šiba|znovu',dal:'dál|pokračovat|pokračuju|pokračuji',carka:'čárka|celá|celé|celých',nuly:'nuly|nul',vse:'vše|všechno',preslech:'z pět',povelZpet:'vrať',povelSmazat:'chyba'},
   sk:{cisla:{awesome:'8',nula:'0',nulu:'0',zero:'0','zéro':'0','zíro':'0',ziro:'0',jeden:'1',jedna:'1',jedno:'1',jednu:'1',jednotka:'1',dva:'2',dve:'2',dvojka:'2',tri:'3',trojka:'3','štyri':'4','štvorka':'4','päť':'5','päťka':'5','šesť':'6','šestka':'6',sedem:'7','sedmička':'7',osem:'8','osmička':'8','deväť':'9',deviatka:'9',
     // časté tvary bez mäkčeňa či s inou samohláskou, ako ich rozpoznávanie niekedy zapíše
     'nulka':'0','nulku':'0','jednotku':'1','jedem':'1','dvaja':'2','dvoje':'2','dvojku':'2','dvje':'2','trí':'3','trojku':'3','styri':'4','štiri':'4','štyry':'4','šteri':'4','štvorku':'4','stvorka':'4','pät':'5','peť':'5','pet':'5','pať':'5','päťku':'5','patka':'5','pätka':'5','šest':'6','sesť':'6','sest':'6','šestku':'6','sestka':'6','sedm':'7','sedum':'7','sedmičku':'7','sedmicka':'7','osm':'8','osum':'8','ôsem':'8','osmičku':'8','osmicka':'8','devät':'9','devať':'9','devet':'9','ďeväť':'9','deviať':'9','deviatku':'9','devatka':'9',dvojnula:'00',trojnula:'000',dvoj:'00',troj:'000'},
-    zpet:'vráť',smazat:'chyba|chybu|chyby|znova',dal:'ďalej|pokračovať|pokračujem',carka:'čiarka|celá|celé|celých|celej',nuly:'nuly|núl',vse:'všetko',preslech:'z päť',povelZpet:'vráť',povelSmazat:'chyba'}};
+    zpet:'vráť',smazat:'ch[yý]b[a-zá-ž]{0,3}|chib[ay]?|hyb[ayu]?|ryb[ayu]?|šiba|znova',dal:'ďalej|pokračovať|pokračujem',carka:'čiarka|celá|celé|celých|celej',nuly:'nuly|núl',vse:'všetko',preslech:'z päť',povelZpet:'vráť',povelSmazat:'chyba'}};
 // z rozpoznané věty udělá povely pro hru; bere jen číslice a povely, ostatní slova (miliarda, milion, tisíc…) přeskočí
 // vse=true: nevynechat nuly z „tisíc“ ani z času; vse='cas': nevynechat jen nuly z času.
 // Nuly umí prohlížeč zapsat jako čas: „dvojnula dvojnula“ = „00:00“, „pět dvojnula“ = „5:00“. Co čas být nemůže, píše se celé vždycky.
@@ -675,6 +675,8 @@ function hlasPovely(text,des,sk,vse){
   t=des?t.replace(new RegExp(' ('+J.carka+') ','g'),' , ').replace(/(\d)\.(\d)/g,'$1,$2'):t.replace(/(\d)[.,](?=\d)/g,'$1');
   // „dvoj nula“ rozdělené na dvě slova je pořád jen „dvojnula“
   t=t.replace(/ (dvoj|troj)(?:it[áéou]+|í)? ?nul(?:[ayu]|ou)?(?= )/g,' $1');
+  // „chyba“ po číslicích: prohlížeč ji vyskloňuje („276 chyb“), někdy přilepí k číslu nebo přeslechne („ryba“); platí všechny tvary
+  t=t.replace(/(\d)(?=(?:ch[yý]|hy|ry)b)/g,'$1 ');
   t=t.replace(new RegExp(' '+J.preslech+'(?= )','g'),' ').replace(new RegExp('('+J.zpet+'|'+J.smazat+'),','g'),'$1 ');
   const w=t.replace(/,/g,des?' , ':' ').split(/[\s\u00a0-]+/).filter(Boolean),out=[];
   for(let i=0;i<w.length;i++){
@@ -721,7 +723,7 @@ function hlasPovely(text,des,sk,vse){
     return jenCis(c)&&(n===L||n===L-pocet([...S.ans])+pocet(prov.filter(cis)))?c:k}
   // jedna hotová věta; když v ní prohlížeč nic nepoznal, zkusí se jeho další návrhy (jen celé z číslic)
   function veta(r){let k=cti(r[0].transcript);
-    for(let i=1;!k.length&&i<r.length;i++){const w=r[i].transcript.trim().split(/\s+/),x=hlasPovely(r[i].transcript,desetiny(),sk());if(x.length>=w.length&&jenCis(x))k=x}
+    for(let i=1;!k.length&&i<r.length;i++){const w=r[i].transcript.trim().split(/\s+/),x=hlasPovely(r[i].transcript,desetiny(),sk());if(x.length&&x.length>=w.length&&(jenCis(x)||x.every(c=>c==='clr')))k=x}
     return k}
   function vysledky(e){
     let F=[],zb='',syrove='';
