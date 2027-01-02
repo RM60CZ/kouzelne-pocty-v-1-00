@@ -21,7 +21,7 @@ button{font:800 16px system-ui,sans-serif;min-height:48px;padding:6px 18px;borde
 <body>
 <main>
 <h1>Mazací kód</h1>
-<p>Kód, který po dvojkliku na šaška (okno „Napiš slovo“) vymaže na zařízení všechna data hry. Zadej ho dvakrát: aspoň 8 znaků (písmena, číslice i jiné znaky; na velikosti písmen nezáleží). Platí i jako centrální kód pro rodičovský režim. Kód se nikam neposílá, vznikne z něj jen otisk.</p>
+<p>Kód, který po dvojkliku na šaška (okno „Napište slovo“) vymaže na zařízení všechna data hry. Zadejte ho dvakrát: aspoň 8 znaků (písmena, číslice i jiné znaky; na velikosti písmen nezáleží). Platí i jako centrální kód pro rodičovský režim. Kód se nikam neposílá, vznikne z něj jen otisk.</p>
 <input id="c1" type="password" maxlength="64" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Nový mazací kód">
 <input id="c2" type="password" maxlength="64" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Znovu pro kontrolu">
 <p class="msg" id="msg"></p>
@@ -30,7 +30,7 @@ button{font:800 16px system-ui,sans-serif;min-height:48px;padding:6px 18px;borde
 <p class="tz">Otisk nového kódu (samotný kód z něj zjistit nejde):</p>
 <textarea id="hash" readonly></textarea>
 <button id="copy">Zkopírovat otisk</button>
-<p class="tz">Otisk pošli Claudovi, vloží ho do souboru centralni-kod.json místo starého. Jakmile bude na GitHubu, starý mazací kód přestane platit na všech zařízeních, která se připojí k internetu.</p>
+<p class="tz">Otisk pošlete Claudovi, vloží ho do souboru centralni-kod.json místo starého. Jakmile bude na GitHubu, starý mazací kód přestane platit na všech zařízeních, která se připojí k internetu.</p>
 </div>
 </main>
 <script>
@@ -43,12 +43,12 @@ $('go').onclick=async()=>{
   const a=$('c1').value.trim().toLowerCase(),b=$('c2').value.trim().toLowerCase();
   if(a.length<8)return msg('Kód musí mít aspoň 8 znaků.');
   if(a!==b)return msg('Kódy se neshodují.');
-  if(!window.crypto||!crypto.subtle)return msg('Tento prohlížeč neumí otisk vytvořit. Otevři stránku v Chrome nebo Edge.');
+  if(!window.crypto||!crypto.subtle)return msg('Tento prohlížeč neumí otisk vytvořit. Otevřete stránku v Chrome nebo Edge.');
   msg('Vytvářím otisk…',true);
   $('hash').value=await mkHash(a);$('out').style.display='block';
   $('c1').value=$('c2').value='';
   msg('Otisk je hotový.',true)};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('hash').value);msg('Otisk je zkopírovaný.',true)}catch(e){$('hash').select();msg('Označ otisk a zkopíruj ho ručně (Ctrl+C).')}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('hash').value);msg('Otisk je zkopírovaný.',true)}catch(e){$('hash').select();msg('Označte otisk a zkopírujte ho ručně (Ctrl+C).')}};
 // Enter: z prvního pole do druhého, ve druhém vytvoří otisk
 $('c1').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('c2').focus()}};
 $('c2').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('go').click()}};

@@ -19,12 +19,12 @@ button{font:800 16px system-ui,sans-serif;min-height:48px;padding:6px 18px;borde
 <body>
 <main>
 <h1>Centrální kód</h1>
-<p>Zadej nový centrální kód dvakrát, aspoň 8 znaků (písmena, číslice i jiné znaky; na velikosti písmen nezáleží). Mazací kód zůstane stejný. Kód se nikam neposílá: vznikne z něj jen soubor <b>centralni-kod.json</b> s otiskem.</p>
+<p>Zadejte nový centrální kód dvakrát, aspoň 8 znaků (písmena, číslice i jiné znaky; na velikosti písmen nezáleží). Mazací kód zůstane stejný. Kód se nikam neposílá: vznikne z něj jen soubor <b>centralni-kod.json</b> s otiskem.</p>
 <input id="c1" type="password" maxlength="64" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Nový centrální kód">
 <input id="c2" type="password" maxlength="64" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Znovu pro kontrolu">
 <p class="msg" id="msg"></p>
 <button id="go">Vytvořit soubor</button>
-<p class="tz">Stažený soubor nahraj do repozitáře hry na GitHubu místo starého (nebo ho dej Claudovi). Jakmile tam bude, starý centrální kód přestane platit na všech zařízeních, která se připojí k internetu.</p>
+<p class="tz">Stažený soubor nahrajte do repozitáře hry na GitHubu místo starého (nebo ho dejte Claudovi). Jakmile tam bude, starý centrální kód přestane platit na všech zařízeních, která se připojí k internetu.</p>
 </main>
 <script>
 // stejný otisk jako ve hře (PBKDF2-SHA256)
@@ -35,9 +35,9 @@ document.getElementById('go').onclick=async()=>{
   const a=document.getElementById('c1').value.trim().toLowerCase(),b=document.getElementById('c2').value.trim().toLowerCase();
   if(a.length<8)return msg('Kód musí mít aspoň 8 znaků.');
   if(a!==b)return msg('Kódy se neshodují.');
-  if(!window.crypto||!crypto.subtle)return msg('Tento prohlížeč neumí otisk vytvořit. Otevři stránku v Chrome nebo Edge.');
+  if(!window.crypto||!crypto.subtle)return msg('Tento prohlížeč neumí otisk vytvořit. Otevřete stránku v Chrome nebo Edge.');
   // mazací kód se převezme ze stávajícího souboru
-  let wipe;try{const r=await fetch('centralni-kod.json',{cache:'no-store'});if(!r.ok)throw 0;wipe=(await r.json()).wipe}catch(e){return msg('Nejde načíst stávající soubor. Otevři tuto stránku na webu hry.')}
+  let wipe;try{const r=await fetch('centralni-kod.json',{cache:'no-store'});if(!r.ok)throw 0;wipe=(await r.json()).wipe}catch(e){return msg('Nejde načíst stávající soubor. Otevřete tuto stránku na webu hry.')}
   const json=JSON.stringify({hash:await mkHash(a),wipe})+'\n';
   const u=URL.createObjectURL(new Blob([json],{type:'application/json'})),l=document.createElement('a');
   l.href=u;l.download='centralni-kod.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
