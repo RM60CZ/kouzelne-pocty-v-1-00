@@ -255,6 +255,8 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .top #micb{align-self:flex-start;height:63px;min-width:132px;margin:0;font-size:26px;line-height:1.15;padding:0 8px}.top #micb small{font-size:18px;font-weight:800;white-space:nowrap}.top .whob:not(.trbx){margin-left:0;min-width:80px}.top #zalb{margin-left:auto;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;height:63px;align-self:flex-start;line-height:1.3;font-size:12px;font-weight:800;padding:0 8px;border-color:#e08a00;color:#e08a00}
 .top #novb{margin-left:0;font-weight:800;font-size:12px;padding:0 8px;border-color:#e5484d;color:#e5484d}
 .top .blik{animation:ceka 1.6s ease-in-out infinite}.top #zalb:disabled,.top #novb:disabled{opacity:.6;cursor:default}
+/* Novinky: nadpis a pod ním Smazat vše a Zavřít zůstávají nahoře i při posouvání, dole tlačítka nejsou */
+#zbox .novh{position:sticky;top:-18px;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;background:var(--card);margin:-18px -18px 0;padding:14px 18px 10px;border-bottom:2px solid var(--line)}#zbox .novh h2{flex:0 0 100%;margin:0;letter-spacing:.22em;text-indent:.22em}#zbox .novh .gbtn{margin:0;white-space:nowrap}
 #zbox .nove{color:#e5484d}#zbox ul{text-align:left;padding-left:18px}#zbox li{margin:10px 0}#zbox li .gbtn{min-height:30px;font-size:13px}
 .top #zalb.klid{border-color:var(--line);color:var(--ink)}.top .who{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top #micb:disabled{opacity:.6;cursor:default}
@@ -1132,7 +1134,7 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
 <li><b>Životy šaška:</b> při 5 příkladech má 3, při 10 má 6 a při 15 má 8. Když o všechny přijde, vzdá se.</li>
 <li>Když uprostřed sady přepnete na jiného bručouna nebo hru zavřete, sada skončí a do výsledků se nezapíše. Stejně tak když šašek přijde o všechny životy a vzdá se. Chyby se ale započítají.</li>
 <li><b>VÝSLEDKY</b> nahoře ukáže vaši poslední hru příklad po příkladu: vždy se správným výsledkem a s tím, jestli byl OK, Oprava (červeně), Chyba (stisknuté NEVÍM) nebo Nedohráno, a jak dlouho trval. Během hry se stisknout nedá.</li>
-<li><b>NOVINKY</b> (nahoře) ukážou, co je ve hře nového; dokud je nepřečtete, blikají; nejnovější jsou nahoře a přečtené jde smazat. <b>VYTVOŘIT ZÁLOHU</b> bliká, dokud se nerozhodnete, pak ukazuje, jestli je záloha zapnutá.</li><li><b>Záloha – uložit</b> (dole pod hrou): v Chromu a Edge na počítači napoprvé vyberete složku a pak se uživatelé, výsledky a nastavení ukládají samy, každý den do jednoho souboru. Jinde se soubor stáhne po každém stisku. Po smazání dat prohlížeče hra při spuštění sama nabídne načtení ze zálohy (nebo dole <b>Obnovit ze zálohy</b>). PINy v souboru čitelné nejsou.</li><li><b>10 dní zpět</b> ukáže, jak jste trénovali předchozí dny, bez dneška. Dnešek se tam přidá až po půlnoci. <b>Dnes</b> ukáže jen dnešek. Rekordy jsou v každém okně jen z jeho dnů.</li>
+<li><b>NOVINKY</b> (nahoře) ukážou, co je ve hře nového; dokud je nepřečtete, blikají; nejnovější jsou nahoře a přečtené jde smazat po jedné, nebo najednou tlačítkem <b>Smazat vše</b>. <b>VYTVOŘIT ZÁLOHU</b> bliká, dokud se nerozhodnete, pak ukazuje, jestli je záloha zapnutá.</li><li><b>Záloha – uložit</b> (dole pod hrou): v Chromu a Edge na počítači napoprvé vyberete složku a pak se uživatelé, výsledky a nastavení ukládají samy, každý den do jednoho souboru. Jinde se soubor stáhne po každém stisku. Po smazání dat prohlížeče hra při spuštění sama nabídne načtení ze zálohy (nebo dole <b>Obnovit ze zálohy</b>). PINy v souboru čitelné nejsou.</li><li><b>10 dní zpět</b> ukáže, jak jste trénovali předchozí dny, bez dneška. Dnešek se tam přidá až po půlnoci. <b>Dnes</b> ukáže jen dnešek. Rekordy jsou v každém okně jen z jeho dnů.</li>
 </ol><button class="btn" id="mHelpOk">Rozumím</button>`,true);
   $('box').classList.add('hlp');$('mHelpOk').onclick=()=>$('modal').classList.remove('on')};
 
@@ -1556,11 +1558,15 @@ function stavNahore(){const hra=!!(S&&S.started&&!S.done),n=$('novb'),z=$('zalb'
   const t=stavZ?'<span>ZÁLOHA</span><span>'+stavZ+'</span>':'<span>VYTVOŘIT</span><span>ZÁLOHU</span>';z.classList.toggle('klid',!!stavZ);if(z.dataset.t!==t){z.dataset.t=t;z.innerHTML=t}}
 $('novb').onclick=()=>{$('novb').blur();const od=videno();try{localStorage.setItem('kn-novinky',nejnovejsi)}catch(_){}stavNahore();
   const pryc=smazane(),list=NOVINKY.filter(x=>!pryc.includes(x.n)).sort((x,y)=>y.n-x.n);
-  zOkno('<h2>Novinky</h2><ul>'+list.map(x=>'<li'+(x.n>od?' class="nove"':'')+'><b>'+x.n+'.</b> <small>'+x.datum+'</small><br>'+x.text+'<br><button type="button" class="gbtn" data-n="'+x.n+'">Smazat</button></li>').join('')+'</ul><p class="tz"'+(list.length?' hidden':'')+'>Žádné novinky.</p>',[['Jak hrát?',()=>$('helpb').click()]]);
-  // okno začíná nahoře u nejnovější novinky (označené tlačítko dole by ho odrolovalo)
+  zOkno('<div class="novh"><h2>NOVINKY</h2><button type="button" class="gbtn" id="novv"'+(list.length?'':' hidden')+'>Smazat vše</button><button type="button" class="gbtn" id="novz">Zavřít</button></div><ul>'+list.map(x=>'<li'+(x.n>od?' class="nove"':'')+'><b>'+x.n+'.</b> <small>'+x.datum+'</small><br>'+x.text+'<br><button type="button" class="gbtn" data-n="'+x.n+'">Smazat</button></li>').join('')+'</ul><p class="tz"'+(list.length?' hidden':'')+'>Žádné novinky.</p>',[]);
+  // Zavřít je jen nahoře pod nadpisem; Jak hrát? má vlastní tlačítko v horní liště
+  $('zbox').firstChild.lastChild.remove();$('novz').onclick=()=>$('zbox').remove();$('novz').focus();
+  // okno začíná nahoře u nejnovější novinky
   $('zbox').firstChild.scrollTop=0;
   $('zbox').querySelectorAll('[data-n]').forEach(k=>k.onclick=()=>{try{localStorage.setItem('kn-novinky-smazane',JSON.stringify(smazane().concat(+k.dataset.n)))}catch(_){}
-    k.closest('li').remove();if(!$('zbox').querySelector('li'))$('zbox').querySelector('.tz').hidden=false})};
+    k.closest('li').remove();if(!$('zbox').querySelector('li')){$('zbox').querySelector('.tz').hidden=false;$('novv').hidden=true}});
+  // Smazat vše: smaže všechny zobrazené novinky, příští nová se zase ukáže
+  $('novv').onclick=()=>{$('zbox').querySelectorAll('[data-n]').forEach(k=>k.click());$('novz').focus()}};
 $('zalb').onclick=()=>{$('zalb').blur();zUloz()};
 setInterval(stavNahore,300);
 flowers();gateInit();
